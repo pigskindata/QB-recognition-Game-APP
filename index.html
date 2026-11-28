@@ -444,6 +444,9 @@ body.game-mode #gameScreen .grid>.card:first-child{position:fixed!important;inse
 body.game-mode #gameScreen .grid>.card:nth-child(2){display:none!important}
 body.game-mode #gameImageWrap{position:relative!important;width:min(100vw,calc(100dvh * 16 / 9))!important;height:min(100dvh,calc(100vw * 9 / 16))!important;aspect-ratio:16/9!important;min-height:0!important;max-width:none!important;margin:auto!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden!important;z-index:1!important}
 body.game-mode #gameImageWrap img{width:100%!important;height:100%!important;max-width:none!important;object-fit:fill!important;display:block!important}
+body.game-mode #gameImageWrap,body.game-mode #gameImageWrap img,.liveFilmWrap,.liveFilmWrap img{user-select:none!important;-webkit-user-select:none!important;-webkit-user-drag:none!important}
+body.game-mode #gameImageWrap img,.liveFilmWrap img{pointer-events:none!important;filter:none!important;opacity:1!important}
+body.game-mode #gameScreen .gameBrandStrip,body.game-mode #playLabel,body.game-mode #pickStatus,body.game-mode #timer,.liveHud{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.game-mode #gameScreen .gameBrandStrip{position:fixed!important;top:max(10px,env(safe-area-inset-top))!important;left:max(12px,env(safe-area-inset-left))!important;z-index:20!important;margin:0!important;padding:7px 10px!important;border-radius:9px!important;background:rgba(34,0,9,.78)!important;border:1px solid rgba(246,185,39,.42)!important;backdrop-filter:blur(12px);color:#ffd65f!important}
 body.game-mode #playLabel{position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;left:50%!important;transform:translateX(-50%)!important;z-index:20!important;padding:9px 14px!important;border-radius:10px!important;background:rgba(7,10,14,.76)!important;border:1px solid rgba(255,255,255,.14)!important;backdrop-filter:blur(12px);font-size:clamp(13px,2.2vw,18px)!important;white-space:nowrap!important}
 body.game-mode #pickStatus{position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;right:max(12px,env(safe-area-inset-right))!important;z-index:20!important;padding:9px 13px!important;background:rgba(7,10,14,.76)!important;border:1px solid rgba(255,255,255,.14)!important;backdrop-filter:blur(12px);font-size:clamp(11px,1.8vw,15px)!important}
@@ -2432,7 +2435,7 @@ function loadSnap(){
   showSnapIntro('practiceSnapIntro',q,false);
 
   const w=$('gameImageWrap');w.innerHTML='';
-  const img=document.createElement('img');img.src=q.image;w.appendChild(img);
+  const img=document.createElement('img');img.src=q.image;img.draggable=false;img.alt='';w.appendChild(img);
   const learn=$('practiceMode').value==='learn';
 
   let began=false;
@@ -2476,7 +2479,10 @@ function loadSnap(){
   renderLive();
 }
 
+$('gameImageWrap').addEventListener('mousedown',e=>e.preventDefault());
+$('gameImageWrap').addEventListener('dragstart',e=>e.preventDefault());
 $('gameImageWrap').addEventListener('click',e=>{
+  e.preventDefault();
   if(game.done||game.picks.length>=game.items[game.index].targets.length)return;
   const learn=$('practiceMode').value==='learn';
   if(game.phase!=='answer')return;
@@ -2683,7 +2689,7 @@ function startLivePlayerSnap(msg){
   $('liveJoinPickStatus').textContent='Read play call';$('liveJoinTimer').textContent='READY';
   $('liveLockedOverlay').classList.add('hidden');$('liveRevealOverlay').classList.add('hidden');
   hideLookOverlay('liveLookCountdown');showSnapIntro('liveSnapIntro',q,Date.now()>=livePlayerState.startsAt);
-  const w=$('liveJoinImage');w.innerHTML='';const img=document.createElement('img');img.src=q.image;w.appendChild(img);
+  const w=$('liveJoinImage');w.innerHTML='';const img=document.createElement('img');img.src=q.image;img.draggable=false;img.alt='';w.appendChild(img);
 
   livePlayerTimer=setInterval(()=>{
     if(!livePlayerState||livePlayerState.locked)return;
@@ -2703,7 +2709,10 @@ function startLivePlayerSnap(msg){
   },40);
 }
 
+$('liveJoinImage').addEventListener('mousedown',e=>e.preventDefault());
+$('liveJoinImage').addEventListener('dragstart',e=>e.preventDefault());
 $('liveJoinImage').addEventListener('click',e=>{
+  e.preventDefault();
   const st=livePlayerState;
   if(!st||st.locked||st.phase!=='answer'||Date.now()<st.answerStartsAt||st.picks.length>=st.question.targets.length)return;
   const r=e.currentTarget.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
