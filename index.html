@@ -2046,12 +2046,70 @@ function recoveryRedirectUrl(){
   return null;
 }
 let passwordLandingActive=false;
+let authLandingHandled=false;
+let authLandingType=null;
+const EXPIRED_LINK_MESSAGE='This link has expired or was already used. Ask Pigskin Data to resend your invite.';
+function authLandingParams(){
+  const hash=new URLSearchParams(location.hash.replace(/^#/,''));
+  const query=new URLSearchParams(location.search);
+  return {hash,query,get:(key)=>hash.get(key)||query.get(key)};
+}
+function clearAuthLandingUrl(){history.replaceState({},document.title,location.pathname)}
+function showExpiredLinkMessage(){
+  passwordLandingActive=true;
+  show('recoveryView');
+  $('newPassword').value='';
+  $('confirmPassword').value='';
+  $('recoveryMessage').textContent=EXPIRED_LINK_MESSAGE;
+  clearAuthLandingUrl();
+}
 async function enterRecoveryMode(){
   passwordLandingActive=true;
   show('recoveryView');
   $('newPassword').value='';
   $('confirmPassword').value='';
-  $('recoveryMessage').textContent=location.hash.includes('type=invite')?'Invite link verified. Choose your password.':'Recovery link verified. Choose your new password.';
+  $('recoveryMessage').textContent=(authLandingType||authLandingParams().get('type'))==='invite'?'Invite link verified. Choose your password.':'Recovery link verified. Choose your new password.';
+}
+async function handleAuthLanding(){
+  if(authLandingHandled)return;
+  authLandingHandled=true;
+  const params=authLandingParams();
+  const type=params.get('type');
+  authLandingType=type;
+  const tokenHash=params.get('token_hash');
+  const code=params.get('code');
+  const accessToken=params.hash.get('access_token');
+  const refreshToken=params.hash.get('refresh_token');
+  if(params.get('error')||params.get('error_code')){showExpiredLinkMessage();return}
+  const isPasswordLanding=type==='recovery'||type==='invite'||!!tokenHash||!!code||(!!accessToken&&!!refreshToken);
+  if(!isPasswordLanding)return;
+  passwordLandingActive=true;
+  show('recoveryView');
+  try{
+    const {data:sessionData}=await sb.auth.getSession();
+    if(sessionData?.session){await enterRecoveryMode();return}
+    if(tokenHash&&type){
+      const {error}=await sb.auth.verifyOtp({token_hash:tokenHash,type});
+      if(error)throw error;
+      await enterRecoveryMode();
+      return;
+    }
+    if(code){
+      const {error}=await sb.auth.exchangeCodeForSession(code);
+      if(error)throw error;
+      await enterRecoveryMode();
+      return;
+    }
+    if(accessToken&&refreshToken){
+      const {error}=await sb.auth.setSession({access_token:accessToken,refresh_token:refreshToken});
+      if(error)throw error;
+      await enterRecoveryMode();
+      return;
+    }
+    showExpiredLinkMessage();
+  }catch(e){
+    showExpiredLinkMessage();
+  }
 }
 $('updatePasswordBtn').onclick=async()=>{
   const p1=$('newPassword').value,p2=$('confirmPassword').value;
@@ -3128,18 +3186,16 @@ window.addEventListener('beforeunload',()=>{try{cleanupLiveChannel()}catch(e){}}
 
 
 renderQuestionList();updateBankCount();renderBoard($('scoreboard'));renderCoachImage();renderProfiles();
+handleAuthLanding();
 refreshAuth();
 sb.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){
+    authLandingHandled=true;
     setTimeout(enterRecoveryMode,0);
     return;
   }
   setTimeout(refreshAuth,0);
 });
-if(location.hash.includes('type=recovery') || location.hash.includes('type=invite') || new URLSearchParams(location.search).has('code')){
-  passwordLandingActive=true;
-  setTimeout(()=>sb.auth.getSession().then(({data})=>{ if(data?.session) enterRecoveryMode(); else passwordLandingActive=false; }),250);
-}
 
 // Keep the published bank fresh when a QB returns to the app.
 document.addEventListener('visibilitychange',()=>{
