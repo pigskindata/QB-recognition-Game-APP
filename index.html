@@ -1125,6 +1125,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <div class="field"><label>Program name</label><input id="inviteProgramName" type="text" placeholder="Program name" /></div>
 <div class="field"><label>Coach name</label><input id="inviteCoachName" type="text" placeholder="Coach name" /></div>
 <div class="field"><label>Coach email</label><input id="inviteCoachEmail" type="email" placeholder="coach@school.edu" /></div>
+<div class="field"><label>Access term</label><select id="inviteAccessTerm"><option value="12" selected>1 year</option><option value="1">1 month</option></select></div>
 </div>
 <button class="btn primary" id="inviteCoachBtn" type="button">Create Invite</button>
 <div class="saveState" id="inviteCoachStatus" role="status"></div>
@@ -1133,6 +1134,11 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <button class="btn" id="inviteCoachCopy" type="button">Copy</button>
 <p class="fine">Send this link to the coach. It expires per account settings — invite again for a fresh link.</p>
 </div>
+</div>
+<div id="programAccessPanel" class="card hidden" style="margin-bottom:20px">
+<div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>Program Access</h2><p class="muted">This is where Pigskin controls each program's term.</p></div></div>
+<div id="programAccessList"></div>
+<div class="saveState" id="programAccessStatus" role="status"></div>
 </div>
 <div id="playSetupGuide" class="card hidden" style="margin-bottom:20px">
 <h2>How to set up a play</h2>
@@ -1434,6 +1440,16 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
       <div class="recoveryMessage" id="recoveryMessage"></div>
     </div>
   </section>
+  <section id="accessPausedView" class="hidden">
+    <div class="recoveryPanel">
+      <div class="heroTitle">Program Access</div>
+      <h1>Program access is paused</h1>
+      <p class="muted">Program access is paused. Contact Pigskin Data to restore access.</p>
+      <div class="recoveryActions">
+        <button class="btn" id="accessPausedSignOut">Sign Out</button>
+      </div>
+    </div>
+  </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1580,7 +1596,7 @@ async function loadAccountContext(){
   if(identityRes.error)throw identityRes.error;
   currentProfile=profileRes.data||null;
   currentMemberships=membershipRes.data||[];
-  if(currentMemberships.length){const orgRes=await sb.from('organizations').select('id,name').in('id',currentMemberships.map(m=>m.organization_id));if(!orgRes.error)currentOrganizations=orgRes.data||[]}
+  if(currentMemberships.length){const orgRes=await sb.from('organizations').select('id,name,access_status,access_term_months,access_started_at,access_expires_at').in('id',currentMemberships.map(m=>m.organization_id));if(!orgRes.error)currentOrganizations=orgRes.data||[]}
   const identities=identityRes.data||[];
   const roleRank={owner:0,admin:1,coach:2,viewer:3};
   const sortedMemberships=[...currentMemberships].sort((a,b)=>(roleRank[a.role]??9)-(roleRank[b.role]??9));
@@ -1943,7 +1959,7 @@ function rowToQuestion(r){
 async function refreshAuth(){
   try{
     await loadAccountContext();
-    syncCoachUsage();syncPlayerAccounts();syncInviteCoach();
+    syncCoachUsage();syncPlayerAccounts();await syncInviteCoach();
     if(passwordLandingActive){show('recoveryView');return}
     $('connectionDot')?.classList.toggle('on',!!currentUser);
     $('connectionText').textContent=currentUser?'Supabase connected':'Supabase connected · sign in to play or build';
@@ -1951,6 +1967,7 @@ async function refreshAuth(){
     $('signInBtn').classList.toggle('hidden',!!currentUser);
     $('signOutBtn').classList.toggle('hidden',!currentUser);
     renderPlayerAccess();renderProfiles();
+    if(programAccessPaused()){show('accessPausedView');return}
     if(currentPlayerIdentity?.enabled===false){
       openDeactivatedAccount();
       try{await sb.auth.signOut()}catch(e){}
@@ -1982,6 +1999,7 @@ async function refreshAuth(){
 }
 $('signInBtn').onclick=()=>openAccountLogin('practice');
 $('signOutBtn').onclick=()=>signOutAccount();
+$('accessPausedSignOut').onclick=()=>signOutAccount();
 $('defPlayerSearch').addEventListener('input',renderDefensePlayers);
 document.querySelectorAll('[data-def-group]').forEach(b=>b.onclick=()=>{qbDefGroup=b.dataset.defGroup;document.querySelectorAll('[data-def-group]').forEach(x=>x.classList.toggle('active',x===b));renderDefensePlayers()});
 $('defProfileOverlay').addEventListener('click',closeDefenseProfile);
@@ -2095,7 +2113,7 @@ function updateBankCount(){
     $('practiceCloudDot')?.classList.add('good');
   }
 }
-function show(view){['coachView','hostView','joinView','profilesView','defenseView','playView','recoveryView'].forEach(v=>$(v).classList.add('hidden'));$(view).classList.remove('hidden');$('coachTab').classList.toggle('primary',view==='coachView');$('playTab').classList.toggle('primary',view==='playView');$('defenseTab').classList.toggle('primary',view==='defenseView')}
+function show(view){['coachView','hostView','joinView','profilesView','defenseView','playView','recoveryView','accessPausedView'].forEach(v=>$(v).classList.add('hidden'));$(view).classList.remove('hidden');$('coachTab').classList.toggle('primary',view==='coachView');$('playTab').classList.toggle('primary',view==='playView');$('defenseTab').classList.toggle('primary',view==='defenseView')}
 $('coachTab').onclick=()=>{show('coachView');loadCoachUsage()}; $('hostTab').onclick=()=>show('hostView'); $('joinTab').onclick=()=>show('joinView');
 $('profilesTab').onclick=()=>{show('profilesView');loadProfileStatsFromSupabase();
 loadCloudBoard();};
@@ -2490,14 +2508,64 @@ function syncPlayerAccounts(){
   $('playerProvisionNote').textContent=canProvision?'':'Provisioning and deactivation require an owner or admin account. You can still reset passwords.';
 }
 let currentIsPigskinAdmin=false;
+function orgAccessActive(org){
+  if(!org)return true;
+  if(org.access_status==='cutoff')return false;
+  if(org.access_expires_at&&new Date(org.access_expires_at).getTime()<=Date.now())return false;
+  return true;
+}
+function programAccessPaused(){
+  const org=currentOrganizations.find(o=>o.id===currentOrganizationId);
+  return !!org&&!orgAccessActive(org)&&!currentIsPigskinAdmin;
+}
+function programAccessStatusText(p){
+  if(p.access_status==='cutoff')return 'Cut off';
+  if(p.access_expires_at){
+    const d=new Date(p.access_expires_at);
+    if(d.getTime()<=Date.now())return 'Expired '+d.toLocaleDateString();
+    return 'Active until '+d.toLocaleDateString();
+  }
+  return 'Active';
+}
+async function loadProgramAccess(){
+  const list=$('programAccessList');if(!list||!currentIsPigskinAdmin)return;
+  try{
+    const data=await callProvisionFunction({action:'list_programs'});
+    const programs=data?.programs||[];
+    if(!programs.length){list.innerHTML='<p class="muted">No programs yet.</p>';return}
+    list.innerHTML=programs.map(p=>{
+      const active=orgAccessActive(p);
+      return `<div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:10px 0;border-top:1px solid #2d343b"><div><strong>${escapeHtml(p.name||p.id)}</strong><div class="muted">${escapeHtml(programAccessStatusText(p))}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-access-op="extend" data-months="1" data-org="${escapeHtml(p.id)}">Extend 1 month</button><button class="btn" type="button" data-access-op="extend" data-months="12" data-org="${escapeHtml(p.id)}">Extend 1 year</button>${active?`<button class="btn" type="button" data-access-op="cutoff" data-org="${escapeHtml(p.id)}">Cut off</button>`:''}</div></div>`;
+    }).join('');
+    list.querySelectorAll('[data-access-op]').forEach(btn=>btn.onclick=()=>setProgramAccess(btn.dataset.org,btn.dataset.accessOp,btn.dataset.months?+btn.dataset.months:undefined));
+  }catch(err){
+    $('programAccessStatus').textContent=err.message||String(err);
+  }
+}
+async function setProgramAccess(organization_id,operation,months){
+  const status=$('programAccessStatus');status.textContent='Updating program access…';
+  try{
+    const body={action:'set_program_access',organization_id,operation};
+    if(operation==='extend')body.months=months;
+    await callProvisionFunction(body);
+    status.textContent='Program access updated.';
+    await loadProgramAccess();
+    await refreshAuth();
+  }catch(err){
+    status.textContent=err.message||String(err);
+  }
+}
 async function syncInviteCoach(){
   const panel=$('inviteCoachPanel');if(!panel)return;
-  if(!currentUser){currentIsPigskinAdmin=false;panel.classList.add('hidden');return}
+  const accessPanel=$('programAccessPanel');
+  if(!currentUser){currentIsPigskinAdmin=false;panel.classList.add('hidden');accessPanel?.classList.add('hidden');return}
   const userId=currentUser.id;
   const {data,error}=await sb.from('pigskin_admins').select('user_id').eq('user_id',userId).maybeSingle();
   if(currentUser?.id!==userId)return;
   currentIsPigskinAdmin=!error&&!!data;
   panel.classList.toggle('hidden',!currentIsPigskinAdmin);
+  accessPanel?.classList.toggle('hidden',!currentIsPigskinAdmin);
+  if(currentIsPigskinAdmin)loadProgramAccess();
 }
 $('inviteCoachBtn').onclick=async()=>{
   const program_name=$('inviteProgramName').value.trim();
@@ -2507,11 +2575,12 @@ $('inviteCoachBtn').onclick=async()=>{
   const btn=$('inviteCoachBtn');btn.disabled=true;btn.textContent='Creating invite…';
   $('inviteCoachStatus').textContent='Creating program and invite…';
   try{
-    const data=await callProvisionFunction({action:'invite_coach',program_name,coach_name,coach_email});
+    const data=await callProvisionFunction({action:'invite_coach',program_name,coach_name,coach_email,access_term_months:+$('inviteAccessTerm').value});
     if(!data?.invite_link)throw new Error('The invite was created without a link. Try again.');
     $('inviteCoachLink').value=data.invite_link;
     $('inviteCoachResult').classList.remove('hidden');
     $('inviteCoachStatus').textContent='Invite ready.';
+    loadProgramAccess();
   }catch(err){
     $('inviteCoachStatus').textContent=err.message||String(err);
   }finally{
@@ -2726,6 +2795,7 @@ function hideLookOverlay(id){$(id)?.classList.add('hidden')}
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 $('startGame').onclick=async()=>{
   if(!currentUser){openAccountLogin('practice');return}
+  if(programAccessPaused()){alert('Program access is paused. Contact Pigskin Data to restore access.');show('accessPausedView');return}
   const selectedQB=profileById(selectedPracticeQB);
   if(!selectedQB||selectedQB.id!==currentUser.id){alert('Sign in to your account before starting practice.');openAccountLogin('practice');return}
   if(selectedQB.enabled===false){openDeactivatedAccount();return}
@@ -2926,7 +2996,7 @@ function livePresencePlayers(){if(!liveRealtimeChannel)return[];const st=liveRea
 function renderHostLive(){if(!liveRoom)return;const pres=livePresencePlayers();pres.forEach(p=>{if(!liveRoom.players[p.profileId])liveRoom.players[p.profileId]={profileId:p.profileId,name:p.name||'QB',score:0,locked:false,last:null,online:true};else liveRoom.players[p.profileId].online=true});Object.values(liveRoom.players).forEach(p=>p.online=pres.some(x=>x.profileId===p.profileId));const ps=Object.values(liveRoom.players).sort((a,b)=>b.score-a.score);$('hostPlayers').innerHTML=ps.length?ps.map(p=>`<div class="livePlayerTile ${p.locked?'locked':''}">${p.locked?'<div class="lockTag">LOCKED</div>':''}<strong>${escapeHtml(p.name)}</strong><span>${p.online?'ONLINE':'OFFLINE'}${p.last?` · ${p.last.correct}/2 · ${p.last.time.toFixed(2)}s`:''}</span><div class="livePoints">${p.score||0} pts</div></div>`).join(''):'<p class="muted">No QBs joined yet.</p>';$('hostLiveBoard').innerHTML=ps.length?ps.map((p,i)=>`<div class="row"><div class="rank">${i+1}</div><div><strong>${escapeHtml(p.name)}</strong><div class="fine">${p.locked?'LOCKED':'READY'}</div></div><div class="pts">${p.score||0}</div></div>`).join(''):'<p class="muted">Scoreboard appears when players join.</p>'}
 async function hostBroadcast(event,payload={}){if(liveRealtimeChannel)await liveRealtimeChannel.send({type:'broadcast',event,payload:{room:liveRoom.code,organizationId:liveRoom.organizationId,sessionId:liveRoom.sessionId,...payload}})}
 function subscribeHostRoom(code,sessionId){return new Promise((resolve,reject)=>{liveRealtimeChannel=sb.channel(liveTopic(code,sessionId),{config:{broadcast:{self:false},presence:{key:'host'}}});liveRealtimeChannel.on('presence',{event:'sync'},renderHostLive).on('broadcast',{event:'player-ready'},({payload})=>{if(payload?.room!==liveRoom.code||payload.organizationId!==liveRoom.organizationId||payload.sessionId!==liveRoom.sessionId)return;if(!liveRoom.players[payload.profileId])liveRoom.players[payload.profileId]={profileId:payload.profileId,name:payload.name,score:0,locked:false,last:null,online:true};renderHostLive()}).on('broadcast',{event:'answer'},({payload})=>{if(!payload||payload.room!==liveRoom.code||payload.organizationId!==liveRoom.organizationId||payload.sessionId!==liveRoom.sessionId||!liveRoom.roundOpen||payload.roundToken!==liveRoom.roundToken)return;const p=liveRoom.players[payload.profileId]||(liveRoom.players[payload.profileId]={profileId:payload.profileId,name:payload.name,score:0,locked:false});if(p.locked)return;p.locked=true;p.last=payload;p.score=(p.score||0)+(payload.points||0);renderHostLive();const online=livePresencePlayers();if(online.length&&online.every(x=>liveRoom.players[x.profileId]?.locked))hostRevealRound()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'qb_results',filter:`session_id=eq.${sessionId}`},({new:row})=>{if(!row||row.organization_id!==liveRoom.organizationId||row.room_code!==liveRoom.code)return;const p=liveRoom.players[row.player_user_id]||(liveRoom.players[row.player_user_id]={profileId:row.player_user_id,name:row.player_display_name||'QB',score:0,locked:false});if(p.locked)return;p.locked=true;p.last={correct:row.correct_count,points:row.points,time:Number(row.response_time)||0};p.score=(p.score||0)+(row.points||0);renderHostLive()}).subscribe(async(status,err)=>{if(status==='SUBSCRIBED'){$('hostRealtimeDot').classList.add('good');$('hostRealtimeText').textContent='Live room connected';try{await liveRealtimeChannel.track({role:'host',room:code,organizationId:liveRoom.organizationId,sessionId,online_at:new Date().toISOString()})}catch(e){}resolve()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){reject(err||new Error(status))}})})}
-$('createRoom').onclick=async()=>{if(!requireStaff())return;const qs=questions.filter(q=>sectionMatches(q,$('hostSection').value)&&playableQuestion(q)&&(q.availability==='live'||q.availability==='both'));if(!qs.length){alert('No published Live or Both questions are available yet.');return}await cleanupLiveChannel();const code=liveCode(),n=Math.min(+$('hostSnaps').value,qs.length),bank=$('hostOrder').value==='random'?shuffle(qs):[...qs];const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').insert({organization_id:currentOrganizationId,app:'qb',mode:'live',room_code:code,host_user_id:currentUser.id,status:'open'}).select('id').single();if(sessionError){alert('Live room could not be created: '+sessionError.message);return}liveRoom={code,sessionId:sessionRow.id,organizationId:currentOrganizationId,items:bank.slice(0,n),index:-1,players:{},roundOpen:false,roundToken:null,revealed:false};$('hostCode').value=code;$('hostRoomCodeDisplay').textContent=code;$('hostSetupFields').classList.add('hidden');$('hostRoomPanel').classList.remove('hidden');await subscribeHostRoom(code,sessionRow.id);$('hostRoundStatus').textContent='Room open. Waiting for QBs to join.';renderHostLive()}
+$('createRoom').onclick=async()=>{if(!requireStaff())return;if(programAccessPaused()){alert('Program access is paused. Contact Pigskin Data to restore access.');return}const qs=questions.filter(q=>sectionMatches(q,$('hostSection').value)&&playableQuestion(q)&&(q.availability==='live'||q.availability==='both'));if(!qs.length){alert('No published Live or Both questions are available yet.');return}await cleanupLiveChannel();const code=liveCode(),n=Math.min(+$('hostSnaps').value,qs.length),bank=$('hostOrder').value==='random'?shuffle(qs):[...qs];const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').insert({organization_id:currentOrganizationId,app:'qb',mode:'live',room_code:code,host_user_id:currentUser.id,status:'open'}).select('id').single();if(sessionError){alert('Live room could not be created: '+sessionError.message);return}liveRoom={code,sessionId:sessionRow.id,organizationId:currentOrganizationId,items:bank.slice(0,n),index:-1,players:{},roundOpen:false,roundToken:null,revealed:false};$('hostCode').value=code;$('hostRoomCodeDisplay').textContent=code;$('hostSetupFields').classList.add('hidden');$('hostRoomPanel').classList.remove('hidden');await subscribeHostRoom(code,sessionRow.id);$('hostRoundStatus').textContent='Room open. Waiting for QBs to join.';renderHostLive()}
 $('hostNext').onclick=async()=>{
   if(!liveRoom||liveRoom.roundOpen)return;
   if(liveRoom.index>=liveRoom.items.length-1){
