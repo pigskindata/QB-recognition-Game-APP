@@ -1944,6 +1944,7 @@ async function refreshAuth(){
   try{
     await loadAccountContext();
     syncCoachUsage();syncPlayerAccounts();syncInviteCoach();
+    if(passwordLandingActive){show('recoveryView');return}
     $('connectionDot')?.classList.toggle('on',!!currentUser);
     $('connectionText').textContent=currentUser?'Supabase connected':'Supabase connected · sign in to play or build';
     $('authIdentity').textContent=currentUser?`${currentUser.email||currentDisplayName()}${currentRole?' · '+currentRole:''}`:'Not signed in';
@@ -2026,7 +2027,9 @@ function recoveryRedirectUrl(){
   }
   return null;
 }
+let passwordLandingActive=false;
 async function enterRecoveryMode(){
+  passwordLandingActive=true;
   show('recoveryView');
   $('newPassword').value='';
   $('confirmPassword').value='';
@@ -2044,10 +2047,11 @@ $('updatePasswordBtn').onclick=async()=>{
     return;
   }
   $('recoveryMessage').textContent='✓ Password updated. You are signed in.';
+  passwordLandingActive=false;
   history.replaceState({},document.title,location.pathname);
   setTimeout(()=>{show('coachView');refreshAuth();btn.disabled=false;btn.textContent='Update Password'},700);
 };
-$('cancelRecoveryBtn').onclick=()=>{history.replaceState({},document.title,location.pathname);show('coachView')};
+$('cancelRecoveryBtn').onclick=()=>{passwordLandingActive=false;history.replaceState({},document.title,location.pathname);show('coachView')};
 
 async function loadQuestionsFromSupabase(){
   const dot=$('practiceCloudDot'), txt=$('practiceCloudText');
@@ -3063,7 +3067,8 @@ sb.auth.onAuthStateChange((event,session)=>{
   setTimeout(refreshAuth,0);
 });
 if(location.hash.includes('type=recovery') || location.hash.includes('type=invite') || new URLSearchParams(location.search).has('code')){
-  setTimeout(()=>sb.auth.getSession().then(({data})=>{ if(data?.session) enterRecoveryMode(); }),250);
+  passwordLandingActive=true;
+  setTimeout(()=>sb.auth.getSession().then(({data})=>{ if(data?.session) enterRecoveryMode(); else passwordLandingActive=false; }),250);
 }
 
 // Keep the published bank fresh when a QB returns to the app.
