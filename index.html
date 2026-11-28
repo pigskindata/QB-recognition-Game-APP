@@ -1509,6 +1509,7 @@ let currentOrganizations=[];
 let currentOrganizationId=null;
 let currentRole=null;
 let currentPlayerIdentity=null;
+let currentIsPigskinAdmin=false;
 let QB_PROFILES=[];
 let selectedPracticeQB=null, selectedJoinQB=null;
 let pendingAccountMode='practice';
@@ -1573,6 +1574,9 @@ function renderPlayerAccess(){
     if(currentPlayerIdentity){
       el.classList.add('signedIn');
       el.innerHTML=`<span class="accessDot"></span><span>Signed in as <strong>${escapeHtml(currentPlayerIdentity.display_name)}</strong> · ${escapeHtml(currentPlayerIdentity.username)}</span><button type="button" data-player-signout>Sign Out</button>`;
+    }else if(currentUser&&currentIsPigskinAdmin){
+      el.classList.add('signedIn');
+      el.innerHTML=`<span class="accessDot"></span><span>Pigskin admin signed in · <strong>${escapeHtml(currentUser.email||currentDisplayName())}</strong></span><button type="button" data-staff-account>Admin</button><button type="button" data-player-signout>Sign Out</button>`;
     }else if(currentUser&&isStaffRole(currentRole)){
       el.classList.add('signedIn');
       el.innerHTML=`<span class="accessDot"></span><span>Coach signed in · <strong>${escapeHtml(currentUser.email||currentDisplayName())}</strong></span><button type="button" data-staff-account>Coach Account</button><button type="button" data-player-signout>Sign Out</button>`;
@@ -1614,6 +1618,12 @@ function setAccountPanel(panel){
   ['accountLoginPanel','accountChangePanel','accountDeactivatedPanel'].forEach(id=>$(id)?.classList.toggle('hidden',id!==panel));
 }
 function openAccountLogin(mode='practice'){
+  if(currentUser){
+    if(currentIsPigskinAdmin||isStaffRole(currentRole)){show('coachView');return}
+    const qb=sessionQB()||staffProfile();
+    if(qb){completeProfileSelection(qb,mode);return}
+    show('playView');return;
+  }
   pendingAccountMode=mode;
   setAccountPanel('accountLoginPanel');
   $('accountProfileName').textContent='QB ID';
@@ -1694,7 +1704,7 @@ async function loadAccountContext(){
 }
 
 function clearAccountContext(){
-  currentUser=null;currentProfile=null;currentMemberships=[];currentOrganizations=[];currentOrganizationId=null;currentRole=null;currentPlayerIdentity=null;QB_PROFILES=[];
+  currentUser=null;currentProfile=null;currentMemberships=[];currentOrganizations=[];currentOrganizationId=null;currentRole=null;currentPlayerIdentity=null;currentIsPigskinAdmin=false;QB_PROFILES=[];
   cloudProfileStats={};cloudBoardCache=[];questions=[];
   clearPlayerSelections();clearCoachUsage();syncPlayerAccounts();applyBranding(null);syncProgramBranding();
 }
@@ -1713,7 +1723,7 @@ async function signInAccount(){
     await refreshAuth();
     if(currentPlayerIdentity?.must_change_password||currentPlayerIdentity?.enabled===false||!$('accountDeactivatedPanel').classList.contains('hidden')||!$('accountChangePanel').classList.contains('hidden'))return;
     closeAccountModal(true);
-    if(isStaffRole(currentRole)&&!currentPlayerIdentity){show('coachView');return}
+    if((currentIsPigskinAdmin||isStaffRole(currentRole))&&!currentPlayerIdentity){show('coachView');return}
     const qb=sessionQB()||staffProfile();
     if(qb)completeProfileSelection(qb,pendingAccountMode||'practice');
   }catch(e){
@@ -1923,7 +1933,7 @@ function renderProfiles(){
   const all=getProfileStats();
   const qbs=QB_PROFILES.filter(q=>!q.demo);
   const demos=QB_PROFILES.filter(q=>q.demo);
-  const empty='<p class="muted">Sign in to load your program profiles.</p>';
+  const empty=!currentUser?'<p class="muted">Sign in to load your program profiles.</p>':currentIsPigskinAdmin&&!currentOrganizationId?'<p class="muted">Pigskin admin account — practice profiles belong to a program. Use Invite Coach or Program Access in Coach view.</p>':!currentOrganizationId?'<p class="muted">Your account is signed in, but it is not attached to a program yet.</p>':'<p class="muted">No player profiles yet. Add players in Player Accounts.</p>';
   const renderGrid=(mode,selectedId)=>{
     if(!qbs.length&&!demos.length)return empty;
     return qbs.map(q=>pCard(q,all[q.id]||profileStat(q.id),mode,selectedId===q.id)).join('')+
@@ -2045,7 +2055,7 @@ async function refreshAuth(){
     if(passwordLandingActive){show('recoveryView');return}
     $('connectionDot')?.classList.toggle('on',!!currentUser);
     $('connectionText').textContent=currentUser?'Supabase connected':'Supabase connected · sign in to play or build';
-    $('authIdentity').textContent=currentUser?`${currentUser.email||currentDisplayName()}${currentRole?' · '+currentRole:''}`:'Not signed in';
+    $('authIdentity').textContent=currentUser?`${currentUser.email||currentDisplayName()}${currentRole?' · '+currentRole:currentIsPigskinAdmin?' · Pigskin admin':''}`:'Not signed in';
     $('signInBtn').classList.toggle('hidden',!!currentUser);
     $('signOutBtn').classList.toggle('hidden',!currentUser);
     renderPlayerAccess();renderProfiles();
@@ -2063,7 +2073,7 @@ async function refreshAuth(){
       await loadQuestionsFromSupabase();
       return;
     }
-    if(currentUser&&isStaffRole(currentRole)&&!currentPlayerIdentity)show('coachView');
+    if(currentUser&&(currentIsPigskinAdmin||isStaffRole(currentRole))&&!currentPlayerIdentity)show('coachView');
     const qb=sessionQB()||staffProfile();
     if(qb){
       selectedPracticeQB=qb.id;selectedJoinQB=qb.id;
@@ -2217,7 +2227,7 @@ async function loadQuestionsFromSupabase(){
     questions=[];
     renderQuestionList();updateBankCount();
     if(dot){dot.classList.remove('good');dot.classList.add('bad')}
-    if(txt)txt.textContent='Sign in to load your program question bank.';
+    if(txt)txt.textContent=!currentUser?'Sign in to load your program question bank.':currentIsPigskinAdmin?'Pigskin admin account — invite or choose a program in Coach view to load its question bank.':'Your account is not attached to a program yet.';
     return;
   }
   if(txt)txt.textContent='Loading question bank…';
@@ -2244,6 +2254,18 @@ async function loadQuestionsFromSupabase(){
 }
 function saveQuestions(){ renderQuestionList();updateBankCount(); }
 function updateBankCount(){
+  if(!currentUser){
+    $('bankCount').textContent='Sign in to load practice questions';
+    if($('practiceCloudText'))$('practiceCloudText').textContent='Sign in to load your program question bank.';
+    $('practiceCloudDot')?.classList.remove('good');$('practiceCloudDot')?.classList.add('bad');
+    return;
+  }
+  if(!currentOrganizationId){
+    $('bankCount').textContent=currentIsPigskinAdmin?'No program selected':'No program attached';
+    if($('practiceCloudText'))$('practiceCloudText').textContent=currentIsPigskinAdmin?'Pigskin admin account — invite or choose a program in Coach view.':'Your account is not attached to a program yet.';
+    $('practiceCloudDot')?.classList.remove('good');$('practiceCloudDot')?.classList.add('bad');
+    return;
+  }
   const publishedPractice=questions.filter(q=>sectionMatches(q,$('practiceSection').value)&&playableQuestion(q)&&(q.availability==='practice'||q.availability==='both')).length;
   $('bankCount').textContent=`${publishedPractice} LIVE practice question${publishedPractice===1?'':'s'} loaded`;
   if($('practiceCloudText')){
@@ -2647,7 +2669,6 @@ function syncPlayerAccounts(){
   $('playerProvisionControls').classList.toggle('hidden',!canProvision);
   $('playerProvisionNote').textContent=canProvision?'':'Provisioning and deactivation require an owner or admin account. You can still reset passwords.';
 }
-let currentIsPigskinAdmin=false;
 function orgAccessActive(org){
   if(!org)return true;
   if(org.access_status==='cutoff')return false;
@@ -2966,12 +2987,16 @@ function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 $('startGame').onclick=async()=>{
   if(!currentUser){openAccountLogin('practice');return}
   if(programAccessPaused()){alert('Program access is paused. Contact Pigskin Data to restore access.');show('accessPausedView');return}
-  const selectedQB=profileById(selectedPracticeQB);
-  if(!selectedQB||selectedQB.id!==currentUser.id){alert('Sign in to your account before starting practice.');openAccountLogin('practice');return}
+  if(currentIsPigskinAdmin&&!currentOrganizationId){alert('You are signed in as a Pigskin admin. Practice needs a program player profile — use Invite Coach or Program Access in Coach view.');show('coachView');return}
+  if(!currentOrganizationId){alert('Your account is signed in, but it is not attached to a program yet.');return}
+  const selectedQB=profileById(selectedPracticeQB)||sessionQB()||staffProfile();
+  if(selectedQB&&selectedQB.id===currentUser.id)selectedPracticeQB=selectedQB.id;
+  if(!selectedQB){alert('Select your QB profile before starting practice.');renderProfiles();return}
+  if(selectedQB.id!==currentUser.id){alert('You can only play under your signed-in account. Select your own profile.');renderProfiles();return}
   if(selectedQB.enabled===false){openDeactivatedAccount();return}
   if(selectedQB.mustChange){openRequiredPasswordChange(selectedQB,'practice');return}
   await confirmLandscapeBeforeFirstSnap();
-  const availableQuestions=questions.filter(q=>sectionMatches(q,$('practiceSection').value)&&playableQuestion(q)&&(q.availability==='practice'||q.availability==='both'));if(!availableQuestions.length){alert('No published practice questions are available yet.');show('coachView');return}const name=$('playerName').value.trim()||'QB';let n=$('snapCount').value==='all'?availableQuestions.length:+$('snapCount').value;const pool=$('randomizeOrder')?.checked?shuffle(availableQuestions):[...availableQuestions];let sessionId=null;try{const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').insert({organization_id:currentOrganizationId,app:'qb',mode:'practice',room_code:null,host_user_id:currentUser.id,status:'open'}).select('id').single();if(sessionError)throw sessionError;sessionId=sessionRow.id}catch(e){console.warn('Practice session could not be created:',e)}game={name,sessionId,items:pool.slice(0,Math.min(n,availableQuestions.length)),index:0,score:0,both:0,partial:0,streak:0,bestStreak:0,times:[],picks:[],startedAt:0,done:false,timerId:null,lastPoints:0,lastResult:'',lastTime:6};$('startScreen').classList.add('hidden');$('finalScreen').classList.add('hidden');$('scoreScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');await enterLandscapeGameMode();loadSnap()};
+  const availableQuestions=questions.filter(q=>sectionMatches(q,$('practiceSection').value)&&playableQuestion(q)&&(q.availability==='practice'||q.availability==='both'));if(!availableQuestions.length){alert('No published practice questions are available yet.');if(currentIsPigskinAdmin||isStaffRole(currentRole))show('coachView');return}const name=$('playerName').value.trim()||'QB';let n=$('snapCount').value==='all'?availableQuestions.length:+$('snapCount').value;const pool=$('randomizeOrder')?.checked?shuffle(availableQuestions):[...availableQuestions];let sessionId=null;try{const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').insert({organization_id:currentOrganizationId,app:'qb',mode:'practice',room_code:null,host_user_id:currentUser.id,status:'open'}).select('id').single();if(sessionError)throw sessionError;sessionId=sessionRow.id}catch(e){console.warn('Practice session could not be created:',e)}game={name,sessionId,items:pool.slice(0,Math.min(n,availableQuestions.length)),index:0,score:0,both:0,partial:0,streak:0,bestStreak:0,times:[],picks:[],startedAt:0,done:false,timerId:null,lastPoints:0,lastResult:'',lastTime:6};$('startScreen').classList.add('hidden');$('finalScreen').classList.add('hidden');$('scoreScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');await enterLandscapeGameMode();loadSnap()};
 function loadSnap(){
   clearInterval(game.timerId);
   game.picks=[];game.done=false;game.phase='loading';game.answerStartedAt=0;
