@@ -1134,6 +1134,51 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <p class="fine">Send this link to the coach. It expires per account settings — invite again for a fresh link.</p>
 </div>
 </div>
+<div id="playSetupGuide" class="card hidden" style="margin-bottom:20px">
+<h2>How to set up a play</h2>
+<p class="muted">Every game starts the same way: upload the film still, pick the drill, click the still to place each mark, then save. Click a mark again to remove it, or use Clear Marks to start over. A play is playable only when every mark is placed, Status is Published, and Library is LIVE - current opponent. Draft holds it back.</p>
+<div class="coachMetaGrid">
+<div>
+<h3>RPO Conflict Defender</h3>
+<p class="muted">Use a still at the QB's decision point. The QB must find both conflict defenders.</p>
+<ol>
+<li>Upload the still under Film screenshot.</li>
+<li>Set Drill / read type to RPO Conflict Defender.</li>
+<li>Click both conflict defenders to place 2 marks. Click a mark again to remove it; Clear Marks removes both.</li>
+<li>Name the play and set Offense moving to match the still.</li>
+<li>Set Question use, Status to Published, and Library to LIVE - current opponent.</li>
+<li>Save Question to Supabase, then run a test rep in Practice.</li>
+</ol>
+</div>
+<div>
+<h3>Post-Snap Defender</h3>
+<p class="muted">Use a still just after the snap, as the key defender declares. The QB keys that one defender.</p>
+<ol>
+<li>Upload the still under Film screenshot.</li>
+<li>Set Drill / read type to Post-Snap Defender.</li>
+<li>Click the one defender the QB keys to place 1 mark. Click it again to remove it, or use Clear Marks.</li>
+<li>Write the Decision heading the QB sees first, and set Offense moving to match the still.</li>
+<li>Set Question use, Status to Published, and Library to LIVE - current opponent.</li>
+<li>Save Question to Supabase, then run a test rep from QB Read Progression.</li>
+</ol>
+</div>
+<div>
+<h3>Progression Read</h3>
+<p class="muted">Use a still that shows the progression. The QB must click the reads in order.</p>
+<ol>
+<li>Upload the still under Film screenshot.</li>
+<li>Set Drill / read type to Progression Read, then set Receivers in progression before marking.</li>
+<li>Click the reads in order: 1st, 2nd, 3rd, and so on. Order matters. Click a mark again to remove it, or use Clear Marks to redo the order.</li>
+<li>Write the Decision heading the QB sees first, and set Offense moving to match the still.</li>
+<li>Set Question use, Status to Published, and Library to LIVE - current opponent.</li>
+<li>Save Question to Supabase, then run a test rep from QB Read Progression.</li>
+</ol>
+</div>
+</div>
+<h3>Want Pigskin to build it?</h3>
+<p class="muted">Send the plays instead and Pigskin will build the questions into your program. For each play, send the still, the drill (RPO Conflict Defender, Post-Snap Defender, or Progression Read), which defenders or reads to mark, the heading, and the throw direction.</p>
+<p><a class="btn primary" href="mailto:founder@pigskindata.com?subject=Build%20my%20QB%20questions">Email Pigskin</a></p>
+</div>
     <div class="grid">
       <div class="card">
         <h2>Create Question</h2>
@@ -1155,7 +1200,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
         <div class="field"><label>Question name</label><input id="qName" placeholder="e.g. Mississippi State - Q1 10:42" /></div>
         <div class="coachMetaGrid">
           <div class="field"><label>Opponent / Team</label><input id="qOpponent" placeholder="e.g. Mississippi State" /></div>
-          <div class="field"><label for="qReadType">Drill / read type</label><select id="qReadType"><option value="conflict">Conflict defenders (existing)</option><option value="defender">QB Read · Defender</option><option value="progression">QB Read · Progression</option></select></div>
+          <div class="field"><label for="qReadType">Drill / read type</label><select id="qReadType"><option value="conflict">RPO Conflict Defender</option><option value="defender">Post-Snap Defender</option><option value="progression">Progression Read</option></select></div>
 <div class="field" id="qReadCountWrap" hidden><label for="qReadCount">Receivers in progression</label><select id="qReadCount"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
 <div class="field" id="qHeadingWrap" hidden><label for="qReadHeading">Decision heading · first 1.5 seconds of LOOK</label><input id="qReadHeading" maxlength="160" placeholder="e.g. DICE RT · 3RD AND 6" /></div>
 <div class="field"><label for="qDirection">Offense moving</label><select id="qDirection"><option value="right">→ Right · title on left</option><option value="left">← Left · title on right</option></select></div>
@@ -2271,7 +2316,7 @@ function renderQuestionList(){
     const lib=q.libraryStatus||'live';
     row.innerHTML=`<div class="qmeta">
       <strong>${escapeHtml(q.name)}</strong>
-      <small><span class="libraryPill ${lib}">${lib}</span>${escapeHtml(q.opponent||'No opponent')} · ${escapeHtml(q.availability)} · ${escapeHtml(q.status)}${completeQuestion(q)?'':' · Awaiting reads'} · ${q.targets.length}/${expectedTargetCount(q)} ${q.readType==='progression'?'receivers in order':q.readType==='defender'?'read defender':'defenders'} tagged</small>
+      <small><span class="libraryPill ${lib}">${lib}</span>${q.readType==='progression'?'Progression Read':q.readType==='defender'?'Post-Snap Defender':'RPO Conflict Defender'} · ${escapeHtml(q.opponent||'No opponent')} · ${escapeHtml(q.availability)} · ${escapeHtml(q.status)}${completeQuestion(q)?'':' · Awaiting reads'} · ${q.targets.length}/${expectedTargetCount(q)} ${q.readType==='progression'?'receivers in order':q.readType==='defender'?'read defender':'defenders'} tagged</small>
     </div>
     <div class="qactions">
       <button class="btn editQuestionBtn">Edit</button>
@@ -2427,7 +2472,9 @@ function shareButtons({displayName,username,tempPassword,app,contactEmail,contac
 }
 function syncPlayerAccounts(){
   const panel=$('playerAccountsPanel');if(!panel)return;
-  if(!currentUser||!isStaffRole(currentRole)){panel.classList.add('hidden');return}
+  const guide=$('playSetupGuide');
+  if(!currentUser||!isStaffRole(currentRole)){panel.classList.add('hidden');guide?.classList.add('hidden');return}
+  guide?.classList.remove('hidden');
   panel.classList.remove('hidden');
   const orgSelect=$('playerAccountsOrg');
   const staffMemberships=currentMemberships.filter(m=>isStaffRole(m.role));
