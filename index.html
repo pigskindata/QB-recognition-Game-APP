@@ -1119,6 +1119,21 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <h3 style="margin-top:18px">Existing Players</h3>
 <div id="playerAccountsList"></div>
 </div>
+<div id="inviteCoachPanel" class="card hidden" style="margin-bottom:20px">
+<div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>Invite Coach</h2><p class="muted">Create a program and send its head coach a sign-in link.</p></div></div>
+<div class="coachMetaGrid">
+<div class="field"><label>Program name</label><input id="inviteProgramName" type="text" placeholder="Program name" /></div>
+<div class="field"><label>Coach name</label><input id="inviteCoachName" type="text" placeholder="Coach name" /></div>
+<div class="field"><label>Coach email</label><input id="inviteCoachEmail" type="email" placeholder="coach@school.edu" /></div>
+</div>
+<button class="btn primary" id="inviteCoachBtn" type="button">Create Invite</button>
+<div class="saveState" id="inviteCoachStatus" role="status"></div>
+<div id="inviteCoachResult" class="hidden">
+<div class="field"><label>Invite link</label><input id="inviteCoachLink" type="text" readonly /></div>
+<button class="btn" id="inviteCoachCopy" type="button">Copy</button>
+<p class="fine">Send this link to the coach. It expires per account settings — invite again for a fresh link.</p>
+</div>
+</div>
     <div class="grid">
       <div class="card">
         <h2>Create Question</h2>
@@ -1883,7 +1898,7 @@ function rowToQuestion(r){
 async function refreshAuth(){
   try{
     await loadAccountContext();
-    syncCoachUsage();syncPlayerAccounts();
+    syncCoachUsage();syncPlayerAccounts();syncInviteCoach();
     $('connectionDot')?.classList.toggle('on',!!currentUser);
     $('connectionText').textContent=currentUser?'Supabase connected':'Supabase connected · sign in to play or build';
     $('authIdentity').textContent=currentUser?`${currentUser.email||currentDisplayName()}${currentRole?' · '+currentRole:''}`:'Not signed in';
@@ -1970,7 +1985,7 @@ async function enterRecoveryMode(){
   show('recoveryView');
   $('newPassword').value='';
   $('confirmPassword').value='';
-  $('recoveryMessage').textContent='Recovery link verified. Choose your new password.';
+  $('recoveryMessage').textContent=location.hash.includes('type=invite')?'Invite link verified. Choose your password.':'Recovery link verified. Choose your new password.';
 }
 $('updatePasswordBtn').onclick=async()=>{
   const p1=$('newPassword').value,p2=$('confirmPassword').value;
@@ -2423,6 +2438,39 @@ function syncPlayerAccounts(){
   $('playerProvisionControls').classList.toggle('hidden',!canProvision);
   $('playerProvisionNote').textContent=canProvision?'':'Provisioning and deactivation require an owner or admin account. You can still reset passwords.';
 }
+let currentIsPigskinAdmin=false;
+async function syncInviteCoach(){
+  const panel=$('inviteCoachPanel');if(!panel)return;
+  if(!currentUser){currentIsPigskinAdmin=false;panel.classList.add('hidden');return}
+  const userId=currentUser.id;
+  const {data,error}=await sb.from('pigskin_admins').select('user_id').eq('user_id',userId).maybeSingle();
+  if(currentUser?.id!==userId)return;
+  currentIsPigskinAdmin=!error&&!!data;
+  panel.classList.toggle('hidden',!currentIsPigskinAdmin);
+}
+$('inviteCoachBtn').onclick=async()=>{
+  const program_name=$('inviteProgramName').value.trim();
+  const coach_name=$('inviteCoachName').value.trim();
+  const coach_email=$('inviteCoachEmail').value.trim();
+  if(!program_name||!coach_name||!coach_email.includes('@')){$('inviteCoachStatus').textContent='Program name, coach name, and a valid coach email are required.';return}
+  const btn=$('inviteCoachBtn');btn.disabled=true;btn.textContent='Creating invite…';
+  $('inviteCoachStatus').textContent='Creating program and invite…';
+  try{
+    const data=await callProvisionFunction({action:'invite_coach',program_name,coach_name,coach_email});
+    if(!data?.invite_link)throw new Error('The invite was created without a link. Try again.');
+    $('inviteCoachLink').value=data.invite_link;
+    $('inviteCoachResult').classList.remove('hidden');
+    $('inviteCoachStatus').textContent='Invite ready.';
+  }catch(err){
+    $('inviteCoachStatus').textContent=err.message||String(err);
+  }finally{
+    btn.disabled=false;btn.textContent='Create Invite';
+  }
+};
+$('inviteCoachCopy').onclick=async()=>{
+  try{await copyText($('inviteCoachLink').value);$('inviteCoachStatus').textContent='Invite link copied.'}
+  catch(err){$('inviteCoachStatus').textContent='Copy failed. Select the link and copy it manually.'}
+};
 async function callProvisionFunction(body){
   const {data:{session}}=await sb.auth.getSession();
   if(!session?.access_token)throw new Error('Staff sign-in required.');
@@ -2967,7 +3015,7 @@ sb.auth.onAuthStateChange((event,session)=>{
   }
   setTimeout(refreshAuth,0);
 });
-if(location.hash.includes('type=recovery') || new URLSearchParams(location.search).has('code')){
+if(location.hash.includes('type=recovery') || location.hash.includes('type=invite') || new URLSearchParams(location.search).has('code')){
   setTimeout(()=>sb.auth.getSession().then(({data})=>{ if(data?.session) enterRecoveryMode(); }),250);
 }
 
