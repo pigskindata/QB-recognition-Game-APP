@@ -650,7 +650,7 @@ body.game-mode #finalScreen #goCoach{
 
 
 /* =========================================================
-   PLAYER PROFILE PIN ACCESS v7.2
+   PLAYER ACCOUNT ACCESS
    ========================================================= */
 .playerAccessBar{
   display:flex;align-items:center;gap:9px;
@@ -675,29 +675,38 @@ body.game-mode #finalScreen #goCoach{
   background:rgba(14,78,37,.88);border:1px solid rgba(93,232,132,.45);
   color:#96f2ae;font-size:7px;font-weight:1000;letter-spacing:.09em;text-transform:uppercase
 }
-.pinModal{
+.accountModal{
   position:fixed;inset:0;z-index:30000;display:grid;place-items:center;
   padding:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(10px)
 }
-.pinCard{
+.accountCard{
   position:relative;width:min(430px,100%);padding:23px;border-radius:20px;
   background:linear-gradient(145deg,#151a20,#090d11);border:1px solid #363e47;
   box-shadow:0 30px 90px rgba(0,0,0,.55)
 }
-.pinClose{position:absolute;right:13px;top:10px;border:0;background:none;color:#89939f;font-size:28px;cursor:pointer}
-.pinProfileHead{display:flex;align-items:center;gap:12px;margin:14px 0 20px;padding:10px;border-radius:13px;background:#10151a;border:1px solid #2c333b}
-.pinProfileHead img{width:62px;height:62px;object-fit:cover;object-position:top;border-radius:11px;background:#111}
-.pinProfileHead strong{display:block;font-size:17px}.pinProfileHead span{display:block;color:var(--ulm-gold);font-size:11px;font-weight:850;margin-top:3px}
-.pinInput{
+.accountClose{position:absolute;right:13px;top:10px;border:0;background:none;color:#89939f;font-size:28px;cursor:pointer}
+.accountProfileHead{display:flex;align-items:center;gap:12px;margin:14px 0 20px;padding:10px;border-radius:13px;background:#10151a;border:1px solid #2c333b}
+.accountProfileHead img{width:62px;height:62px;object-fit:cover;object-position:top;border-radius:11px;background:#111}
+.accountProfileHead strong{display:block;font-size:17px}.accountProfileHead span{display:block;color:var(--ulm-gold);font-size:11px;font-weight:850;margin-top:3px}
+.accountInput{
   width:100%;height:61px;margin:8px 0;padding:0 16px;text-align:center;
   border-radius:12px;border:1px solid #3b444e;background:#090d11;color:#fff;
   font-size:26px;font-weight:1000;letter-spacing:.28em;user-select:text;-webkit-user-select:text;touch-action:auto
 }
-.pinInput:focus{outline:none;border-color:var(--ulm-gold);box-shadow:0 0 0 3px rgba(246,185,39,.10)}
-.pinAction{width:100%;height:52px;margin-top:7px}
-.pinMessage{min-height:19px;margin-top:9px;color:#ff9c9c;font-size:11px;font-weight:800}
-.pinChangeBadge{display:inline-flex;padding:5px 8px;border-radius:999px;background:rgba(246,185,39,.12);border:1px solid rgba(246,185,39,.35);color:var(--ulm-gold);font-size:8px;font-weight:1000;letter-spacing:.12em}
-@media(max-width:600px){.pinCard{padding:19px}.pinInput{height:58px}}
+.accountInput:focus{outline:none;border-color:var(--ulm-gold);box-shadow:0 0 0 3px rgba(246,185,39,.10)}
+.accountAction{width:100%;height:52px;margin-top:7px}
+.accountMessage{min-height:19px;margin-top:9px;color:#ff9c9c;font-size:11px;font-weight:800}
+.accountChangeBadge{display:inline-flex;padding:5px 8px;border-radius:999px;background:rgba(246,185,39,.12);border:1px solid rgba(246,185,39,.35);color:var(--ulm-gold);font-size:8px;font-weight:1000;letter-spacing:.12em}
+@media(max-width:600px){.accountCard{padding:19px}.accountInput{height:58px}}
+.accountInput{height:52px;font-size:16px;letter-spacing:0;text-align:left;font-weight:800}
+.accountProfileHead .profileInitials{width:62px;height:62px;border-radius:11px;display:grid;place-items:center;background:#111;color:var(--ulm-gold);font-weight:1000;font-size:22px;flex:0 0 auto}
+.profileInitials{display:grid;place-items:center;color:var(--ulm-gold);font-size:44px;font-weight:1000;background:linear-gradient(145deg,#252d36,#0d1116)}
+.field textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b0e12;color:var(--text);resize:vertical}
+.smallBtn{padding:7px 9px!important;font-size:12px!important}
+.shareActions{display:flex;gap:6px;flex-wrap:wrap}
+.tempPassword{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:900;color:#fff}
+.accountStatusPill{display:inline-flex;padding:3px 7px;border-radius:999px;border:1px solid #ffffff2a;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+.accountStatusPill.good{color:#82eba0;border-color:rgba(50,199,102,.35)}.accountStatusPill.bad{color:#ff9c9c;border-color:rgba(255,93,93,.35)}
 
 
 .roundelShell{width:72px!important;height:72px!important;border-radius:50%!important;padding:0!important;overflow:hidden!important;border:1px solid rgba(246,185,39,.45)!important;background:#4b0010!important;box-shadow:0 7px 22px rgba(0,0,0,.32)!important}
@@ -1025,31 +1034,39 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
     <button class="btn primary" id="landscapeReadyContinue" type="button">I'M READY · CONTINUE</button>
   </div>
 </div>
-<div class="pinModal hidden" id="pinModal">
-  <div class="pinCard">
-    <button class="pinClose" id="pinCloseBtn" type="button">×</button>
-    <div class="heroTitle">PLAYER ACCESS</div>
-    <div class="pinProfileHead">
-      <img id="pinProfilePhoto" alt="">
-      <div><strong id="pinProfileName">QB</strong><span id="pinProfileNumber">Quarterback</span></div>
+<div class="accountModal hidden" id="accountModal">
+  <div class="accountCard">
+    <button class="accountClose" id="accountCloseBtn" type="button">×</button>
+    <div class="heroTitle">ACCOUNT ACCESS</div>
+    <div class="accountProfileHead">
+      <div class="profileInitials" id="accountInitials">QB</div>
+      <div><strong id="accountProfileName">QB ID</strong><span id="accountProfileMeta">Player username or coach email</span></div>
     </div>
 
-    <div id="pinLoginPanel">
-      <h2>Enter Your PIN</h2>
-      <p class="muted">Your first PIN is your jersey number repeated to six digits. You will be required to change it after your first sign-in.</p>
-      <input class="pinInput" id="playerPinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="6-digit PIN" aria-label="Player PIN" autocapitalize="off" spellcheck="false">
-      <button class="btn primary pinAction" id="playerPinLoginBtn" type="button">Sign In</button>
-      <div class="pinMessage" id="playerPinMessage"></div>
+    <div id="accountLoginPanel">
+      <h2>Sign In</h2>
+      <p class="muted">Players use the username from their coach. Coaches use their email.</p>
+      <input class="accountInput" id="accountIdentifier" type="text" autocomplete="username" placeholder="Username or coach email" aria-label="Username or coach email" autocapitalize="off" spellcheck="false">
+      <input class="accountInput" id="accountPassword" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
+      <button class="btn primary accountAction" id="accountSignInBtn" type="button">Sign In</button>
+      <button class="forgotBtn" id="accountForgotBtn" type="button">Coach forgot password?</button>
+      <div class="accountMessage" id="accountMessage"></div>
     </div>
 
-    <div id="pinChangePanel" class="hidden">
-      <div class="pinChangeBadge">FIRST SIGN-IN</div>
-      <h2>Create a New PIN</h2>
-      <p class="muted">Choose a new 6-digit PIN. Your jersey-number PIN will stop working immediately.</p>
-      <input class="pinInput" id="newPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="New 6-digit PIN">
-      <input class="pinInput" id="confirmPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Confirm PIN">
-      <button class="btn primary pinAction" id="changePlayerPinBtn" type="button">Save New PIN</button>
-      <div class="pinMessage" id="changePlayerPinMessage"></div>
+    <div id="accountChangePanel" class="hidden">
+      <div class="accountChangeBadge">FIRST SIGN-IN</div>
+      <h2>Create Your Password</h2>
+      <p class="muted">Choose your own password. The temporary password will stop working immediately.</p>
+      <input class="accountInput" id="newAccountPassword" type="password" autocomplete="new-password" placeholder="New password">
+      <input class="accountInput" id="confirmAccountPassword" type="password" autocomplete="new-password" placeholder="Confirm password">
+      <button class="btn primary accountAction" id="changeAccountPasswordBtn" type="button">Save New Password</button>
+      <div class="accountMessage" id="changeAccountPasswordMessage"></div>
+    </div>
+
+    <div id="accountDeactivatedPanel" class="hidden">
+      <h2>Account Deactivated</h2>
+      <p class="muted">This player account is not active. Ask your coach to reactivate it.</p>
+      <button class="btn primary accountAction" id="deactivatedCloseBtn" type="button">Close</button>
     </div>
   </div>
 </div>
@@ -1083,8 +1100,25 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>QB Usage · Coaches Only</h2><p class="muted">Saved practice and live attempts across devices.</p></div><button class="btn" id="coachUsageRefresh">Refresh usage</button></div>
 <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:12px 0"><label for="coachUsageRange">Period</label><select id="coachUsageRange"><option value="week">This week</option><option value="lastweek">Last week</option><option value="30">Last 30 days</option><option value="all">All saved results</option></select><label><input type="checkbox" id="coachUsageStaff"> Include staff/demo profiles</label></div>
 <strong id="coachUsageSummary"></strong><p class="muted" id="coachUsageStatus" role="status">Coach sign-in required.</p>
-<div style="overflow-x:auto"><table class="coachUsageTable"><thead><tr><th>QB</th><th>Last active in period</th><th>Attempts</th><th>Practice</th><th>Live</th><th>Days practised</th><th>Fully correct</th><th>Avg response</th></tr></thead><tbody id="coachUsageRows"></tbody></table></div>
+<div style="overflow-x:auto"><table class="coachUsageTable"><thead><tr><th>QB</th><th>Last active in period</th><th>Attempts</th><th>Practice</th><th>Live</th><th>Days practiced</th><th>Fully correct</th><th>Avg response</th></tr></thead><tbody id="coachUsageRows"></tbody></table></div>
 <p class="muted">Weeks run Monday–Sunday in Central time. Fully correct means the entire answer was correct. These are saved attempts, not completed sessions or total practice time. Reset All Scores also clears this history.</p></div>
+<div id="playerAccountsPanel" class="card hidden" style="margin-bottom:20px">
+<div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>Player Accounts</h2><p class="muted">Provision player logins, send temporary passwords, reset passwords, and deactivate players.</p></div><button class="btn" id="playerAccountsRefresh" type="button">Refresh players</button></div>
+<div class="coachMetaGrid">
+<div class="field"><label>Program</label><select id="playerAccountsOrg"></select></div>
+<div class="field"><label>App</label><select id="playerAccountsApp"><option value="qb" selected>QB ID</option><option value="ol">OL ID</option></select></div>
+</div>
+<div id="playerProvisionControls">
+<div class="field"><label>Roster</label><textarea id="rosterPaste" rows="7" placeholder="Name, jersey, position, contact email, contact phone"></textarea></div>
+<p class="fine">One player per line. Commas or tabs work. Contact email and contact phone are optional and are often a parent contact.</p>
+<button class="btn primary" id="provisionRosterBtn" type="button">Provision Players</button>
+</div>
+<p class="muted" id="playerProvisionNote"></p>
+<div class="saveState" id="playerAccountsStatus" role="status"></div>
+<div id="credentialsSheet"></div>
+<h3 style="margin-top:18px">Existing Players</h3>
+<div id="playerAccountsList"></div>
+</div>
     <div class="grid">
       <div class="card">
         <h2>Create Question</h2>
@@ -1097,12 +1131,9 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 
         <div id="coachAuth">
           <div class="authGrid">
-            <div class="field"><label>Coach email</label><input id="coachEmail" type="email" autocomplete="email" placeholder="Coach email" /></div>
-            <div class="field"><label>Password</label><input id="coachPassword" type="password" autocomplete="current-password" placeholder="Password" /></div>
-            <button class="btn primary" id="signInBtn">Sign In</button>
-            <button class="btn hidden" id="signOutBtn">Sign Out</button>
+            <button class="btn primary" id="signInBtn" type="button">Sign In</button>
+            <button class="btn hidden" id="signOutBtn" type="button">Sign Out</button>
           </div>
-          <button class="forgotBtn" id="forgotPasswordBtn" type="button">Forgot password?</button>
           <div class="saveState" id="authMessage"></div>
         </div>
 
@@ -1348,60 +1379,64 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <script>
 const $=id=>document.getElementById(id);
 
-const SUPABASE_URL='https://hzrosmevuejjlxigdxmg.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_FtmUeN1QkLlkRIqCIdQ5gw_KDbEFy1H';
-const QB_IMAGE_BUCKET='qb-conflict-images';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const SUPABASE_URL='https://oexwdevhpxakuahzadsl.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='PIGSKIN_VARSITY_PUBLISHABLE_KEY_PLACEHOLDER';
+const QB_IMAGE_BUCKET='qb-id-images';
+const PLAYER_EMAIL_DOMAIN='@players.pigskindata.com';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let currentUser=null;
-let pendingStaffSelection=null;
+let currentProfile=null;
+let currentMemberships=[];
+let currentOrganizations=[];
+let currentOrganizationId=null;
+let currentRole=null;
+let currentPlayerIdentity=null;
+let QB_PROFILES=[];
+let selectedPracticeQB=null, selectedJoinQB=null;
+let pendingAccountMode='practice';
+const STAFF_ROLES=['owner','admin','coach'];
+function isStaffRole(role){return STAFF_ROLES.includes(role)}
+function canProvisionAccounts(){return ['owner','admin'].includes(currentRole)}
+function canResetAccounts(){return isStaffRole(currentRole)}
+function requireStaff(message='Coach sign-in required.'){if(!currentUser||!isStaffRole(currentRole)||!currentOrganizationId){alert(message);return false}return true}
+function profileById(id){return QB_PROFILES.find(q=>q.id===id)||null}
+function sessionQB(){return currentPlayerIdentity?profileById(currentPlayerIdentity.user_id):null}
+function isRealQB(qb){return !!qb&&!qb.demo}
+function currentDisplayName(){return currentPlayerIdentity?.display_name||currentProfile?.display_name||currentUser?.email||'QB'}
+function initialsFor(name){return String(name||'QB').split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'QB'}
+function staffProfile(){if(!currentUser||!isStaffRole(currentRole))return null;return {id:currentUser.id,userId:currentUser.id,identityId:null,username:'',name:currentProfile?.display_name||currentUser.email||'Coach',number:'STAFF',classYear:currentRole?currentRole[0].toUpperCase()+currentRole.slice(1):'Staff',position:'Staff',photo:'',demo:true,enabled:true,mustChange:false,contactEmail:'',contactPhone:''}}
+function identityToProfile(row){return {id:row.user_id,userId:row.user_id,identityId:row.id,username:row.username||'',name:row.display_name||'Player',number:row.jersey_number||'',classYear:row.class_year||'',position:row.position||'QB',photo:'',demo:false,enabled:row.enabled!==false,mustChange:!!row.must_change_password,contactEmail:row.contact_email||'',contactPhone:row.contact_phone||''}}
 
 const STORE_Q='qb_conflict_questions_v1', STORE_L='qb_conflict_leaderboard_v1';
 const STORE_P='qb_conflict_profiles_v3';
-const QB_PROFILES=[
- {id:'landon-graves',name:'Landon Graves',number:'9',classYear:'Senior',height:'5-11',weight:'190',hometown:'Monroe, La.',photo:'https://ulmwarhawks.com/images/2026/7/9/LandonGraves.jpg?width=500'},
- {id:'aidan-armenta',name:'Aidan Armenta',number:'10',classYear:'Senior',height:'6-3',weight:'210',hometown:'Albuquerque, N.M.',photo:'https://ulmwarhawks.com/images/2026/7/9/AidanArmenta.jpg?width=500'},
- {id:'austin-carlisle',name:'Austin Carlisle',number:'12',classYear:'Sophomore',height:'5-10',weight:'190',hometown:'Missouri City, Texas',photo:'https://ulmwarhawks.com/images/2026/7/9/AustinCarlisle.jpg?width=500'},
- {id:'bryson-kimbrough',name:'Bryson Kimbrough',number:'14',classYear:'Sophomore',height:'6-2',weight:'205',hometown:'Tuscaloosa, Ala.',photo:'https://ulmwarhawks.com/images/2026/7/9/BrysonKimbrough.jpg?width=500'},
- {id:'ty-purdy',name:'Ty Purdy',number:'16',classYear:'Senior',height:'6-2',weight:'180',hometown:'Raymond, Iowa',photo:'https://ulmwarhawks.com/images/2026/7/9/TyPurdy.jpg?width=500'},
- {id:'taylor-dupuis',name:'Taylor Dupuis',number:'STAFF',classYear:'Assistant Coach - Quarterbacks',height:'',weight:'',hometown:'',photo:'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/ulm.sidearmsports.com/images/2025/6/16/TaylorDupuis2025.jpg?width=300',demo:true},
- {id:'brayden-burkhardt',name:'Brayden Burkhardt',number:'STAFF',classYear:'Assistant Director of Football Operations / Assistant Quarterbacks Coach',height:'',weight:'',hometown:'',photo:'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/ulm.sidearmsports.com/images/2025/6/16/BraydonBurkhart2025.jpg?width=300',demo:true},
- {id:'tommy-denison',name:'Tommy Denison',number:'STAFF',classYear:'Analyst',height:'',weight:'',hometown:'',photo:'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/yorku.sidearmsports.com/images/2021/9/16/COACH_Denison_Tommy.jpg?width=300',demo:true}
-];
-
-const PLAYER_SESSION_STORE='qb_player_session_v1';
-let playerSession=null;
-let pendingProfileLogin=null;
-
-function sessionQB(){
-  return playerSession?QB_PROFILES.find(q=>q.id===playerSession.profileId):null;
-}
-function isRealQB(qb){return qb && !qb.demo}
 
 function renderPlayerAccess(){
-  const qb=sessionQB();
   for(const id of ['playerAccessBar','joinAccessBar']){
     const el=$(id);if(!el)continue;
-    const staff=currentUser&&QB_PROFILES.find(q=>q.demo&&q.id===(id==='playerAccessBar'?selectedPracticeQB:selectedJoinQB));
-    if(staff){
+    if(currentPlayerIdentity){
       el.classList.add('signedIn');
-      el.innerHTML=`<span class="accessDot"></span><span>Coach signed in · Playing as <strong>${escapeHtml(staff.name)}</strong></span><button type="button" data-staff-account>Coach Account</button>`;
-    }else if(qb){
+      el.innerHTML=`<span class="accessDot"></span><span>Signed in as <strong>${escapeHtml(currentPlayerIdentity.display_name)}</strong> · ${escapeHtml(currentPlayerIdentity.username)}</span><button type="button" data-player-signout>Sign Out</button>`;
+    }else if(currentUser&&isStaffRole(currentRole)){
       el.classList.add('signedIn');
-      el.innerHTML=`<span class="accessDot"></span><span>Signed in as <strong>${escapeHtml(qb.name)}</strong> · profile locked to this device</span><button type="button" data-player-signout>Sign Out</button>`;
+      el.innerHTML=`<span class="accessDot"></span><span>Coach signed in · <strong>${escapeHtml(currentUser.email||currentDisplayName())}</strong></span><button type="button" data-staff-account>Coach Account</button><button type="button" data-player-signout>Sign Out</button>`;
+    }else if(currentUser){
+      el.classList.add('signedIn');
+      el.innerHTML=`<span class="accessDot"></span><span>Signed in as <strong>${escapeHtml(currentUser.email||currentDisplayName())}</strong></span><button type="button" data-player-signout>Sign Out</button>`;
     }else{
       el.classList.remove('signedIn');
-      el.innerHTML='<span class="accessDot"></span><span>Choose your QB profile to sign in.</span>';
+      el.innerHTML='<span class="accessDot"></span><span>Sign in with your player username or coach email.</span><button type="button" data-account-signin>Sign In</button>';
     }
   }
 }
 
 function completeProfileSelection(qb,mode){
-  if(qb.demo&&!currentUser){selectStaffProfile(qb,mode);return}
-  if(!qb.demo&&playerSession?.mustChange){openRequiredPinChange(qb,mode);return}
+  if(!qb)return;
+  if(qb.mustChange){openRequiredPasswordChange(qb,mode);return}
   if(mode==='practice'){
     selectedPracticeQB=qb.id;
     $('playerName').value=qb.name;
-    $('practiceSelected').innerHTML=`<div class="selectedQB"><img src="${qb.photo}"><div><strong>#${qb.number} ${qb.name}</strong><span class="muted">${qb.demo?'Staff demo profile':'Signed-in profile'} · results save to Supabase</span></div></div>`;
+    const photo=qb.photo?`<img src="${qb.photo}">`:`<div class="profileInitials" style="width:54px;height:54px;border-radius:10px;font-size:20px">${escapeHtml(initialsFor(qb.name))}</div>`;
+    $('practiceSelected').innerHTML=`<div class="selectedQB">${photo}<div><strong>${qb.number?`#${escapeHtml(qb.number)} `:''}${escapeHtml(qb.name)}</strong><span class="muted">${qb.demo?'Staff account':'Signed-in profile'} · results save to your account</span></div></div>`;
   }else if(mode==='join'){
     selectedJoinQB=qb.id;
     $('joinName').value=qb.name;
@@ -1418,144 +1453,171 @@ function clearPlayerSelections(){
   renderProfiles();renderPlayerAccess();
 }
 
-function openPinLogin(qb,mode){
-  pendingProfileLogin={qb,mode};
-  $('pinProfilePhoto').src=qb.photo;
-  $('pinProfileName').textContent=qb.name;
-  $('pinProfileNumber').textContent=`QB #${qb.number}`;
-  $('playerPinInput').value='';
-  $('playerPinMessage').textContent='';
-  $('pinLoginPanel').classList.remove('hidden');
-  $('pinChangePanel').classList.add('hidden');
-  $('pinModal').classList.remove('hidden');
-  $('playerPinInput').focus();
+function setAccountPanel(panel){
+  ['accountLoginPanel','accountChangePanel','accountDeactivatedPanel'].forEach(id=>$(id)?.classList.toggle('hidden',id!==panel));
 }
-function openRequiredPinChange(qb,mode){
-  openPinLogin(qb,mode);
-  $('pinLoginPanel').classList.add('hidden');
-  $('pinChangePanel').classList.remove('hidden');
-  $('newPlayerPin').value='';$('confirmPlayerPin').value='';$('changePlayerPinMessage').textContent='';
-  $('newPlayerPin').focus();
+function openAccountLogin(mode='practice'){
+  pendingAccountMode=mode;
+  setAccountPanel('accountLoginPanel');
+  $('accountProfileName').textContent='QB ID';
+  $('accountProfileMeta').textContent='Player username or coach email';
+  $('accountInitials').textContent='QB';
+  $('accountMessage').textContent='';
+  $('accountPassword').value='';
+  $('accountModal').classList.remove('hidden');
+  setTimeout(()=>$('accountIdentifier').focus(),50);
 }
-function closePinModal(){
-  $('pinModal').classList.add('hidden');
-  pendingProfileLogin=null;
+function openRequiredPasswordChange(qb,mode='practice'){
+  pendingAccountMode=mode;
+  setAccountPanel('accountChangePanel');
+  $('accountProfileName').textContent=qb?.name||currentDisplayName();
+  $('accountProfileMeta').textContent=qb?.username?`Username ${qb.username}`:'Set your own password';
+  $('accountInitials').textContent=initialsFor(qb?.name||currentDisplayName());
+  $('newAccountPassword').value='';$('confirmAccountPassword').value='';$('changeAccountPasswordMessage').textContent='';
+  $('accountModal').classList.remove('hidden');
+  setTimeout(()=>$('newAccountPassword').focus(),50);
 }
-$('pinCloseBtn').onclick=()=>closePinModal();
+function openDeactivatedAccount(){
+  setAccountPanel('accountDeactivatedPanel');
+  $('accountProfileName').textContent=currentPlayerIdentity?.display_name||'Player Account';
+  $('accountProfileMeta').textContent='Account deactivated';
+  $('accountInitials').textContent=initialsFor(currentPlayerIdentity?.display_name||'QB');
+  $('accountModal').classList.remove('hidden');
+}
+function closeAccountModal(force=false){
+  if(!force&&currentPlayerIdentity?.must_change_password)return;
+  $('accountModal').classList.add('hidden');
+}
+$('accountCloseBtn').onclick=()=>closeAccountModal();
+$('deactivatedCloseBtn').onclick=()=>closeAccountModal(true);
 
-async function restorePlayerSession(){
-  try{
-    const saved=JSON.parse(localStorage.getItem(PLAYER_SESSION_STORE)||'null');
-    if(!saved?.token)return;
-    const {data,error}=await sb.rpc('qb_validate_player_session',{p_token:saved.token});
-    if(error)throw error;
-    const row=Array.isArray(data)?data[0]:data;
-    if(!row?.profile_id)throw new Error('Expired player session');
-    playerSession={
-      token:saved.token,
-      profileId:row.profile_id,
-      displayName:row.display_name,
-      mustChange:!!row.must_change
-    };
-    localStorage.setItem(PLAYER_SESSION_STORE,JSON.stringify(playerSession));
-    const qb=sessionQB();
-    if(qb){
-      if(playerSession.mustChange){openRequiredPinChange(qb,'practice')}
-      else{completeProfileSelection(qb,'practice');selectedJoinQB=qb.id;$('joinName').value=qb.name;}
-    }
-  }catch(e){
-    localStorage.removeItem(PLAYER_SESSION_STORE);
-    playerSession=null;
-  }
-  renderPlayerAccess();renderProfiles();
+async function loadPlayerProfiles(){
+  QB_PROFILES=[];
+  if(!currentUser||!currentOrganizationId){renderProfiles();renderPlayerAccess();return}
+  const {data,error}=await sb.from('player_identities').select('*').eq('organization_id',currentOrganizationId).eq('app','qb').order('display_name',{ascending:true});
+  if(error)throw error;
+  QB_PROFILES=(data||[]).map(identityToProfile);
+  const mine=(data||[]).find(r=>r.user_id===currentUser.id);
+  if(mine)currentPlayerIdentity=mine;
+  const staff=staffProfile();
+  if(staff&&!QB_PROFILES.some(q=>q.id===staff.id))QB_PROFILES.push(staff);
+  renderProfiles();renderPlayerAccess();
 }
 
-async function playerLogin(){
-  if(!pendingProfileLogin)return;
-  const pin=$('playerPinInput').value.trim();
-  if(!/^\d{6}$/.test(pin)){$('playerPinMessage').textContent='Enter your 6-digit PIN.';return}
-  const btn=$('playerPinLoginBtn');btn.disabled=true;btn.textContent='Checking…';
+async function loadAccountContext(){
+  const previousOrg=currentOrganizationId;
+  const {data:{session}}=await sb.auth.getSession();
+  currentUser=session?.user||null;
+  currentProfile=null;currentMemberships=[];currentOrganizations=[];currentOrganizationId=null;currentRole=null;currentPlayerIdentity=null;QB_PROFILES=[];
+  if(!currentUser){clearPlayerSelections();return null}
+  const [profileRes,membershipRes,identityRes]=await Promise.all([
+    sb.from('profiles').select('id,display_name').eq('id',currentUser.id).maybeSingle(),
+    sb.from('org_memberships').select('organization_id,role').eq('user_id',currentUser.id),
+    sb.from('player_identities').select('*').eq('user_id',currentUser.id).eq('app','qb')
+  ]);
+  if(profileRes.error)throw profileRes.error;
+  if(membershipRes.error)throw membershipRes.error;
+  if(identityRes.error)throw identityRes.error;
+  currentProfile=profileRes.data||null;
+  currentMemberships=membershipRes.data||[];
+  if(currentMemberships.length){const orgRes=await sb.from('organizations').select('id,name').in('id',currentMemberships.map(m=>m.organization_id));if(!orgRes.error)currentOrganizations=orgRes.data||[]}
+  const identities=identityRes.data||[];
+  const roleRank={owner:0,admin:1,coach:2,viewer:3};
+  const sortedMemberships=[...currentMemberships].sort((a,b)=>(roleRank[a.role]??9)-(roleRank[b.role]??9));
+  let orgId=null;
+  if(previousOrg&&currentMemberships.some(m=>m.organization_id===previousOrg))orgId=previousOrg;
+  else if(identities.length)orgId=(identities.find(i=>currentMemberships.some(m=>m.organization_id===i.organization_id))||identities[0]).organization_id;
+  else if(sortedMemberships.length)orgId=sortedMemberships[0].organization_id;
+  currentOrganizationId=orgId;
+  currentRole=currentMemberships.find(m=>m.organization_id===orgId)?.role||null;
+  currentPlayerIdentity=identities.find(i=>i.organization_id===orgId)||null;
+  await loadPlayerProfiles();
+  return session;
+}
+
+function clearAccountContext(){
+  currentUser=null;currentProfile=null;currentMemberships=[];currentOrganizations=[];currentOrganizationId=null;currentRole=null;currentPlayerIdentity=null;QB_PROFILES=[];
+  cloudProfileStats={};cloudBoardCache=[];questions=[];
+  clearPlayerSelections();clearCoachUsage();syncPlayerAccounts();
+}
+
+async function signInAccount(){
+  const identifier=$('accountIdentifier').value.trim();
+  const password=$('accountPassword').value;
+  if(!identifier||!password){$('accountMessage').textContent='Enter your username or coach email and password.';return}
+  const email=identifier.includes('@')?identifier.toLowerCase():identifier.toLowerCase()+PLAYER_EMAIL_DOMAIN;
+  const btn=$('accountSignInBtn');btn.disabled=true;btn.textContent='Signing in…';
   try{
-    const {data,error}=await sb.rpc('qb_player_login',{p_profile_id:pendingProfileLogin.qb.id,p_pin:pin});
+    const {data,error}=await sb.auth.signInWithPassword({email,password});
     if(error)throw error;
-    const row=Array.isArray(data)?data[0]:data;
-    if(!row?.session_token){$('playerPinMessage').textContent='Incorrect PIN.';return}
-    playerSession={
-      token:row.session_token,
-      profileId:row.profile_id,
-      displayName:row.display_name,
-      mustChange:!!row.must_change
-    };
-    localStorage.setItem(PLAYER_SESSION_STORE,JSON.stringify(playerSession));
-    if(playerSession.mustChange){
-      $('pinLoginPanel').classList.add('hidden');
-      $('pinChangePanel').classList.remove('hidden');
-      $('newPlayerPin').value='';$('confirmPlayerPin').value='';$('changePlayerPinMessage').textContent='';
-      setTimeout(()=>$('newPlayerPin').focus(),100);
-    }else{
-      const pending={...pendingProfileLogin};
-      closePinModal();
-      completeProfileSelection(pending.qb,pending.mode);
-      // lock same identity into both modes
-      selectedPracticeQB=pending.qb.id;selectedJoinQB=pending.qb.id;
-      $('playerName').value=pending.qb.name;$('joinName').value=pending.qb.name;
-      renderProfiles();renderPlayerAccess();
-    }
+    currentUser=data.user;
+    $('accountPassword').value='';
+    await refreshAuth();
+    if(currentPlayerIdentity?.must_change_password||currentPlayerIdentity?.enabled===false||!$('accountDeactivatedPanel').classList.contains('hidden')||!$('accountChangePanel').classList.contains('hidden'))return;
+    closeAccountModal(true);
+    if(isStaffRole(currentRole)&&!currentPlayerIdentity){show('coachView');return}
+    const qb=sessionQB()||staffProfile();
+    if(qb)completeProfileSelection(qb,pendingAccountMode||'practice');
   }catch(e){
-    $('playerPinMessage').textContent=e.message||String(e);
+    $('accountMessage').textContent=e.message||String(e);
   }finally{
     btn.disabled=false;btn.textContent='Sign In';
   }
 }
-const clearPinButton=document.createElement('button');
-clearPinButton.type='button';clearPinButton.className='btn';clearPinButton.textContent='Clear PIN';
-$('playerPinInput').insertAdjacentElement('afterend',clearPinButton);
-clearPinButton.onclick=()=>{$('playerPinInput').value='';$('playerPinMessage').textContent='';$('playerPinInput').focus()};
-$('playerPinLoginBtn').onclick=()=>playerLogin();
-$('playerPinInput').addEventListener('keydown',e=>{if(e.key==='Enter')playerLogin()});
+$('accountSignInBtn').onclick=()=>signInAccount();
+$('accountIdentifier').addEventListener('keydown',e=>{if(e.key==='Enter')signInAccount()});
+$('accountPassword').addEventListener('keydown',e=>{if(e.key==='Enter')signInAccount()});
 
-async function changePlayerPin(){
-  const p1=$('newPlayerPin').value.trim(),p2=$('confirmPlayerPin').value.trim();
-  if(!/^\d{6}$/.test(p1)){$('changePlayerPinMessage').textContent='Choose exactly 6 digits.';return}
-  if(p1!==p2){$('changePlayerPinMessage').textContent='The two PINs do not match.';return}
-  const btn=$('changePlayerPinBtn');btn.disabled=true;btn.textContent='Saving…';
+$('accountForgotBtn').onclick=async()=>{
+  const identifier=$('accountIdentifier').value.trim();
+  if(!identifier.includes('@')||identifier.toLowerCase().endsWith(PLAYER_EMAIL_DOMAIN)){$('accountMessage').textContent='Players use coach resets. Coaches enter their email first.';return}
+  const redirectTo=recoveryRedirectUrl();
+  if(!redirectTo){$('accountMessage').textContent='Password recovery must be used from the hosted version of this app.';return}
+  $('accountMessage').textContent='Sending password recovery email…';
+  const {error}=await sb.auth.resetPasswordForEmail(identifier,{redirectTo});
+  $('accountMessage').textContent=error?error.message:'Recovery email sent. Open the newest email and use its reset link.';
+};
+
+async function changeAccountPassword(){
+  const p1=$('newAccountPassword').value,p2=$('confirmAccountPassword').value;
+  if(p1.length<8){$('changeAccountPasswordMessage').textContent='Use a password with at least 8 characters.';return}
+  if(p1!==p2){$('changeAccountPasswordMessage').textContent='The two passwords do not match.';return}
+  const btn=$('changeAccountPasswordBtn');btn.disabled=true;btn.textContent='Saving…';
   try{
-    const {data,error}=await sb.rpc('qb_change_player_pin',{p_token:playerSession.token,p_new_pin:p1});
+    const {error}=await sb.auth.updateUser({password:p1});
     if(error)throw error;
-    if(data!==true)throw new Error('PIN change failed.');
-    playerSession.mustChange=false;
-    localStorage.setItem(PLAYER_SESSION_STORE,JSON.stringify(playerSession));
-    const qb=sessionQB();
-    const mode=pendingProfileLogin?.mode||'practice';
-    closePinModal();
-    if(qb){
-      completeProfileSelection(qb,mode);
-      selectedPracticeQB=qb.id;selectedJoinQB=qb.id;
-      $('playerName').value=qb.name;$('joinName').value=qb.name;
-      renderProfiles();renderPlayerAccess();
+    if(currentPlayerIdentity){
+      const {error:flagError}=await sb.from('player_identities').update({must_change_password:false}).eq('id',currentPlayerIdentity.id).eq('user_id',currentUser.id);
+      if(flagError)throw flagError;
+      currentPlayerIdentity.must_change_password=false;
     }
+    closeAccountModal(true);
+    await refreshAuth();
+    const qb=sessionQB();
+    if(qb)completeProfileSelection(qb,pendingAccountMode||'practice');
   }catch(e){
-    $('changePlayerPinMessage').textContent=e.message||String(e);
+    $('changeAccountPasswordMessage').textContent=e.message||String(e);
   }finally{
-    btn.disabled=false;btn.textContent='Save New PIN';
+    btn.disabled=false;btn.textContent='Save New Password';
   }
 }
-$('changePlayerPinBtn').onclick=()=>changePlayerPin();
+$('changeAccountPasswordBtn').onclick=()=>changeAccountPassword();
 
-async function playerSignOut(){
-  if(playerSession?.token){
-    try{await sb.rpc('qb_player_logout',{p_token:playerSession.token})}catch(e){}
-  }
-  playerSession=null;localStorage.removeItem(PLAYER_SESSION_STORE);
-  clearPlayerSelections();
+async function signOutAccount(){
+  try{await sb.auth.signOut()}catch(e){}
+  clearAccountContext();
+  closeAccountModal(true);
+  renderQuestionList();updateBankCount();
+  renderBoard($('scoreboard'));renderBoard($('finalBoard'));
+  show('playView');
 }
 document.addEventListener('click',e=>{
-  if(e.target.closest('[data-player-signout]'))playerSignOut();
+  if(e.target.closest('[data-account-signin]'))openAccountLogin('practice');
+  if(e.target.closest('[data-player-signout]'))signOutAccount();
   if(e.target.closest('[data-staff-account]'))show('coachView');
 });
 
 
-let selectedPracticeQB=null, selectedJoinQB=null;
 let cloudProfileStats={};
 let profileStatsLoading=false;
 
@@ -1567,15 +1629,17 @@ function profileStat(id){ return cloudProfileStats[id]||emptyProfileStat(); }
 
 async function loadProfileStatsFromSupabase(){
   if(profileStatsLoading)return;
+  if(!currentUser||!currentOrganizationId){cloudProfileStats={};renderProfiles();return}
   profileStatsLoading=true;
   try{
     const {data,error}=await sb
-      .from('qb_conflict_results')
-      .select('qb_profile_id,mode,correct_count,response_time,points');
+      .from('qb_results')
+      .select('player_user_id,mode,correct_count,response_time,points')
+      .eq('organization_id',currentOrganizationId);
     if(error)throw error;
     const agg={};
     for(const row of (data||[])){
-      const id=row.qb_profile_id;
+      const id=row.player_user_id;
       if(!id)continue;
       const x=agg[id]||(agg[id]=emptyProfileStat());
       x.snaps++;
@@ -1595,70 +1659,56 @@ async function loadProfileStatsFromSupabase(){
   }
 }
 
-async function saveProfileResult({profileId,questionId,mode,correct,time,points,roomCode=null,gameScore=null}){
+async function saveProfileResult({profileId,questionId,mode,correct,time,points,roomCode=null,gameScore=null,sessionId=null}){
   if(!profileId)return false;
-
   const status=$('cloudSaveStatus'),dot=$('cloudSaveDot'),txt=$('cloudSaveText');
   if(status)status.className='cloudSaveStatus saving';
   if(dot)dot.classList.remove('good','bad');
-  if(txt)txt.textContent='Saving result to Supabase…';
+  if(txt)txt.textContent='Saving result…';
 
-  const qb=QB_PROFILES.find(q=>q.id===profileId);
+  const qb=profileById(profileId);
+  const qid=Number(questionId);
   const clean={
-    questionId:questionId==null?null:String(questionId),
+    questionId:Number.isFinite(qid)?qid:null,
     mode,
     correct:Math.max(0,Math.min(2,Number(correct)||0)),
     time:Math.max(0,Math.min(ANSWER_SECONDS,Number(time)||0)),
-    points:Math.max(0,Number(points)||0),
+    points:Math.max(0,Math.min(1000,Number(points)||0)),
     roomCode:roomCode||null,
-    gameScore:gameScore==null?null:Number(gameScore)||0
+    gameScore:gameScore==null?null:Math.round(Number(gameScore)||0),
+    sessionId:sessionId||(mode==='live'?livePlayer?.sessionId:game?.sessionId)||null
   };
 
   let error=null;
-
-  if(qb && !qb.demo){
-    // Player rows can only be written through the server-side session RPC.
-    if(!playerSession?.token || playerSession.profileId!==profileId){
-      error=new Error('Player profile is not authenticated on this device.');
-    }else{
-      const res=await sb.rpc('qb_save_player_result',{
-        p_token:playerSession.token,
-        p_question_id:clean.questionId,
-        p_mode:clean.mode,
-        p_correct_count:clean.correct,
-        p_response_time:clean.time,
-        p_points:clean.points,
-        p_room_code:clean.roomCode,
-        p_game_score:clean.gameScore
-      });
-      error=res.error;
-      if(!error && res.data!==true)error=new Error('Player session expired. Sign in again.');
-    }
+  if(!currentUser||!currentOrganizationId){
+    error=new Error('Sign in before saving results.');
+  }else if(profileId!==currentUser.id){
+    error=new Error('Results can only save to your signed-in account.');
+  }else if(qb&&qb.enabled===false){
+    error=new Error('This player account is deactivated.');
   }else{
-    // Staff/demo results remain available only through authenticated coach Supabase sessions.
-    if(!currentUser){
-      error=new Error('Coach sign-in required for staff/demo result.');
-    }else{
-      const res=await sb.from('qb_conflict_results').insert({
-        qb_profile_id:profileId,
-        question_id:clean.questionId,
-        mode:clean.mode,
-        correct_count:clean.correct,
-        response_time:clean.time,
-        points:clean.points,
-        room_code:clean.roomCode,
-        game_score:clean.gameScore,
-        played_at:new Date().toISOString()
-      });
-      error=res.error;
-    }
+    const res=await sb.from('qb_results').insert({
+      organization_id:currentOrganizationId,
+      player_user_id:currentUser.id,
+      player_display_name:qb?.name||currentDisplayName(),
+      session_id:clean.sessionId,
+      question_id:clean.questionId,
+      mode:clean.mode,
+      correct_count:clean.correct,
+      response_time:clean.time,
+      points:clean.points,
+      room_code:clean.roomCode,
+      game_score:clean.gameScore,
+      played_at:new Date().toISOString()
+    });
+    error=res.error;
   }
 
   if(error){
-    console.error('Supabase result save failed:',error);
+    console.error('Result save failed:',error);
     if(status)status.className='cloudSaveStatus error';
     if(dot)dot.classList.add('bad');
-    if(txt)txt.textContent='Cloud save failed: '+(error.message||String(error));
+    if(txt)txt.textContent='Save failed: '+(error.message||String(error));
     return false;
   }
 
@@ -1674,7 +1724,7 @@ async function saveProfileResult({profileId,questionId,mode,correct,time,points,
 
   if(status)status.className='cloudSaveStatus saved';
   if(dot)dot.classList.add('good');
-  if(txt)txt.textContent='Saved to cloud · profile verified';
+  if(txt)txt.textContent='Saved · account verified';
   return true;
 }
 
@@ -1682,18 +1732,19 @@ function pCard(qb,stats,mode,selected){
   const acc=stats.snaps?Math.round(stats.both/stats.snaps*100):0;
   const avg=stats.snaps?(stats.totalTime/stats.snaps).toFixed(2):'—';
   const meta=qb.demo
-    ? `${qb.classYear}`
-    : `QB &nbsp;•&nbsp; ${qb.classYear}<br>${qb.height.replace('-',"'")}" &nbsp;•&nbsp; ${qb.weight} lbs`;
-  const demoBadge=qb.demo?'<span class="demoBadge">DEMO / STAFF</span>':'';
-  const sessionMatch=playerSession?.profileId===qb.id;
-  const locked=!qb.demo&&!sessionMatch;
-  const accessBadge=sessionMatch?'<span class="accessBadge">SIGNED IN</span>':'';
+    ? `${escapeHtml(qb.classYear||'Staff')}`
+    : `${escapeHtml(qb.position||'QB')} &nbsp;•&nbsp; #${escapeHtml(qb.number||'')}<br>${escapeHtml(qb.classYear||qb.username||'')}`;
+  const demoBadge=qb.demo?'<span class="demoBadge">STAFF</span>':'';
+  const sessionMatch=currentUser?.id===qb.id;
+  const locked=!sessionMatch;
+  const accessBadge=sessionMatch?'<span class="accessBadge">SIGNED IN</span>':qb.enabled===false?'<span class="accessBadge">DISABLED</span>':'';
+  const photo=qb.photo?`<img class="profilePhoto" src="${qb.photo}" alt="${escapeHtml(qb.name)}">`:`<div class="profilePhoto profileInitials">${escapeHtml(initialsFor(qb.name))}</div>`;
   return `<button class="profileCard ${selected?'selected':''} ${qb.demo?'demoProfile':''} ${locked?'lockedProfile':''} ${sessionMatch?'activeAccess':''}" data-profile="${qb.id}" data-mode="${mode}">
     ${demoBadge}${accessBadge}
-    <img class="profilePhoto" src="${qb.photo}" alt="${qb.name}">
+    ${photo}
     <span class="profileCheck">✓</span>
     <div class="profileBody">
-      <div class="profileName">${qb.name}</div>
+      <div class="profileName">${escapeHtml(qb.name)}</div>
       <div class="profileMeta">${meta}</div>
       <div class="profileMini">
         <div><strong>${acc}%</strong><span>Perfect</span></div>
@@ -1703,70 +1754,35 @@ function pCard(qb,stats,mode,selected){
   </button>`;
 }
 function selectStaffProfile(qb,mode){
-  if(!qb?.demo||!['practice','join'].includes(mode))return;
-  if(!currentUser){
-    pendingStaffSelection={profileId:qb.id,mode};
-    show('coachView');
-    $('authMessage').textContent=`Sign in with your coach account to play as ${qb.name}. You will return to ${mode==='practice'?'Practice':'Join Game'} after signing in.`;
-    $('coachEmail').focus();
-    return;
-  }
-  pendingStaffSelection=null;
-  completeProfileSelection(qb,mode);
-  show(mode==='practice'?'playView':'joinView');
+  if(!qb||!['practice','join'].includes(mode))return;
+  if(!currentUser){pendingAccountMode=mode;show('coachView');$('authMessage').textContent='Sign in with your coach account to continue.';openAccountLogin(mode);return}
+  if(qb.id===currentUser.id)completeProfileSelection(qb,mode);
 }
-function resumeStaffSelection(){
-  if(!currentUser||!pendingStaffSelection)return;
-  const pending=pendingStaffSelection;
-  pendingStaffSelection=null;
-  const qb=QB_PROFILES.find(q=>q.id===pending.profileId&&q.demo);
-  if(qb)selectStaffProfile(qb,pending.mode);
-}
+function resumeStaffSelection(){}
 function renderProfiles(){
   const all=getProfileStats();
   const qbs=QB_PROFILES.filter(q=>!q.demo);
   const demos=QB_PROFILES.filter(q=>q.demo);
-
-  $('profilesGrid').innerHTML =
-    qbs.map(q=>pCard(q,all[q.id]||profileStat(q.id),'view',false)).join('') +
-    `<div class="demoSectionLabel">Demo / Staff Profiles</div>` +
-    demos.map(q=>pCard(q,all[q.id]||profileStat(q.id),'view',false)).join('');
-
-  $('practiceProfiles').innerHTML =
-    qbs.map(q=>pCard(q,all[q.id]||profileStat(q.id),'practice',selectedPracticeQB===q.id)).join('') +
-    `<div class="demoSectionLabel">Demo / Staff Profiles</div>` +
-    demos.map(q=>pCard(q,all[q.id]||profileStat(q.id),'practice',selectedPracticeQB===q.id)).join('');
-
-  $('joinProfiles').innerHTML =
-    qbs.map(q=>pCard(q,all[q.id]||profileStat(q.id),'join',selectedJoinQB===q.id)).join('') +
-    `<div class="demoSectionLabel">Demo / Staff Profiles</div>` +
-    demos.map(q=>pCard(q,all[q.id]||profileStat(q.id),'join',selectedJoinQB===q.id)).join('');
+  const empty='<p class="muted">Sign in to load your program profiles.</p>';
+  const renderGrid=(mode,selectedId)=>{
+    if(!qbs.length&&!demos.length)return empty;
+    return qbs.map(q=>pCard(q,all[q.id]||profileStat(q.id),mode,selectedId===q.id)).join('')+
+      (demos.length?`<div class="demoSectionLabel">Staff Profiles</div>`+demos.map(q=>pCard(q,all[q.id]||profileStat(q.id),mode,selectedId===q.id)).join(''):'');
+  };
+  $('profilesGrid').innerHTML=renderGrid('view',null);
+  $('practiceProfiles').innerHTML=renderGrid('practice',selectedPracticeQB);
+  $('joinProfiles').innerHTML=renderGrid('join',selectedJoinQB);
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-profile]');
   if(!b)return;
-  const id=b.dataset.profile,mode=b.dataset.mode,qb=QB_PROFILES.find(q=>q.id===id);
-  if(!qb)return;
-  if(mode==='view')return;
-
-  // Staff/demo profiles use the existing authenticated coach account.
-  if(qb.demo){
-    selectStaffProfile(qb,mode);
-    return;
-  }
-
-  // A device already signed into a QB cannot jump into another QB's profile.
-  if(playerSession){
-    if(playerSession.profileId!==qb.id){
-      const signed=sessionQB();
-      alert(`This device is signed in as ${signed?.name||'another QB'}. Sign out before changing profiles.`);
-      return;
-    }
-    completeProfileSelection(qb,mode);
-    return;
-  }
-
-  openPinLogin(qb,mode);
+  const id=b.dataset.profile,mode=b.dataset.mode,qb=profileById(id);
+  if(!qb||mode==='view')return;
+  if(!currentUser){openAccountLogin(mode);return}
+  if(qb.id!==currentUser.id){alert('You can only play under your signed-in account.');return}
+  if(qb.enabled===false){openDeactivatedAccount();return}
+  if(qb.mustChange){openRequiredPasswordChange(qb,mode);return}
+  completeProfileSelection(qb,mode);
 });
 
 
@@ -1786,7 +1802,7 @@ const QB_DEF_DEPTH_CHART=[
 ];
 
 const QB_DEF_PLAYER_INTEL=[{"Name":"DeAgo Brumfield","#":"04","POS":"CB","Season":"2025","DEF":"618","RUND":"291","PRSH":"6","COV":"61.1","DEF_GRD":"58.4","RUND_GRD":"48.3","PRSH_GRD":"58.6","COV_GRD":"321","TKL":"31","AST":"4","FIRST_TACKLES":"29","MT":"7","STOP":"0","SK":"0","HT":"1","HU":"0","TPR":"1","PBU":"3","INT":"1","FF":"0","FR":"0","TFL_NG":"2","PR_WIN_PCT":"0","PRESSURE_PCT":"16.7%","CTGT":"46","REC_ALLOWED":"29","COMP_PCT_ALLOWED":"63.0%","PASS_YDS_ALLOWED":"422","TD_ALLOWED":"8","YPR_ALLOWED":"14.6","FIRSTD_ALLOWED":"21","FORCED_INCOMP":"5","RTG_ALLOWED":"123.4","ALIGN_DL":"4","ALIGN_IDL":"0","ALIGN_EDGE":"4","ALIGN_BOX":"62","ALIGN_ILB":"40","ALIGN_OLB":"4","ALIGN_SS":"22","ALIGN_FS":"4","ALIGN_SCB":"44","ALIGN_CB":"504","PASS_SNAPS":"327","PRSH_USAGE_PCT":"1.8%","COV_USAGE_PCT":"98.2%","ZONE_PCT":"53.9%","MAN_PCT":"45.2%","MAN_SNAPS":"145","PRESS_COV_PCT":"24.9%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"1","TECH_6I":"0","TECH_7":"0","TECH_9":"0"},{"Name":"Dwight Lewis III","#":"26","POS":"CB","Season":"2025","DEF":"55","RUND":"28","PRSH":"0","COV":"57.5","DEF_GRD":"61.6","RUND_GRD":"72","PRSH_GRD":"","COV_GRD":"27","TKL":"4","AST":"2","FIRST_TACKLES":"3","MT":"1","STOP":"0","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"1","TFL_NG":"0","PR_WIN_PCT":"","PRESSURE_PCT":"","CTGT":"6","REC_ALLOWED":"3","COMP_PCT_ALLOWED":"50.0%","PASS_YDS_ALLOWED":"20","TD_ALLOWED":"0","YPR_ALLOWED":"6.7","FIRSTD_ALLOWED":"0","FORCED_INCOMP":"0","RTG_ALLOWED":"57.6","ALIGN_DL":"2","ALIGN_IDL":"0","ALIGN_EDGE":"2","ALIGN_BOX":"7","ALIGN_ILB":"6","ALIGN_OLB":"2","ALIGN_SS":"1","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"46","PASS_SNAPS":"27","PRSH_USAGE_PCT":"0","COV_USAGE_PCT":"100%","ZONE_PCT":"63.0%","MAN_PCT":"37.0%","MAN_SNAPS":"10","PRESS_COV_PCT":"11.1%","TECH_0":"","TECH_1":"","TECH_2":"","TECH_2I":"","TECH_3":"","TECH_4":"","TECH_4I":"","TECH_5":"","TECH_6":"","TECH_6I":"","TECH_7":"","TECH_9":""},{"Name":"Elijah Cannon","#":"24","POS":"CB","Season":"2025","DEF":"15","RUND":"11","PRSH":"0","COV":"71.4","DEF_GRD":"71.8","RUND_GRD":"61.2","PRSH_GRD":"","COV_GRD":"4","TKL":"0","AST":"0","FIRST_TACKLES":"0","MT":"0","STOP":"0","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"","PRESSURE_PCT":"","CTGT":"1","REC_ALLOWED":"0","COMP_PCT_ALLOWED":"0.0%","PASS_YDS_ALLOWED":"0","TD_ALLOWED":"0","YPR_ALLOWED":"0.0","FIRSTD_ALLOWED":"0","FORCED_INCOMP":"0","RTG_ALLOWED":"39.6","ALIGN_DL":"0","ALIGN_IDL":"0","ALIGN_EDGE":"0","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"0","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"15","PASS_SNAPS":"4","PRSH_USAGE_PCT":"0","COV_USAGE_PCT":"100%","ZONE_PCT":"0","MAN_PCT":"100%","MAN_SNAPS":"4","PRESS_COV_PCT":"50.0%","TECH_0":"","TECH_1":"","TECH_2":"","TECH_2I":"","TECH_3":"","TECH_4":"","TECH_4I":"","TECH_5":"","TECH_6":"","TECH_6I":"","TECH_7":"","TECH_9":""},{"Name":"Jayven Williams","#":"15","POS":"CB","Season":"2025","DEF":"344","RUND":"165","PRSH":"4","COV":"65.9","DEF_GRD":"63.4","RUND_GRD":"48.8","PRSH_GRD":"62.5","COV_GRD":"175","TKL":"15","AST":"2","FIRST_TACKLES":"16","MT":"5","STOP":"1","SK":"0","HT":"0","HU":"2","TPR":"2","PBU":"2","INT":"1","FF":"2","FR":"0","TFL_NG":"1","PR_WIN_PCT":"25.0%","PRESSURE_PCT":"50.0%","CTGT":"18","REC_ALLOWED":"9","COMP_PCT_ALLOWED":"50.0%","PASS_YDS_ALLOWED":"194","TD_ALLOWED":"2","YPR_ALLOWED":"21.6","FIRSTD_ALLOWED":"4","FORCED_INCOMP":"2","RTG_ALLOWED":"102.5","ALIGN_DL":"4","ALIGN_IDL":"0","ALIGN_EDGE":"4","ALIGN_BOX":"32","ALIGN_ILB":"19","ALIGN_OLB":"4","ALIGN_SS":"13","ALIGN_FS":"5","ALIGN_SCB":"11","ALIGN_CB":"292","PASS_SNAPS":"179","PRSH_USAGE_PCT":"2.2%","COV_USAGE_PCT":"97.8%","ZONE_PCT":"56.0%","MAN_PCT":"44.0%","MAN_SNAPS":"77","PRESS_COV_PCT":"24.0%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"0","TECH_9":"1"},{"Name":"Jett Jefferson","#":"20","POS":"CB","Season":"2025","DEF":"116","RUND":"56","PRSH":"2","COV":"67.7","DEF_GRD":"66","RUND_GRD":"57.8","PRSH_GRD":"58.8","COV_GRD":"58","TKL":"8","AST":"3","FIRST_TACKLES":"7","MT":"1","STOP":"1","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"0","PRESSURE_PCT":"0.0%","CTGT":"6","REC_ALLOWED":"4","COMP_PCT_ALLOWED":"66.7%","PASS_YDS_ALLOWED":"107","TD_ALLOWED":"1","YPR_ALLOWED":"26.8","FIRSTD_ALLOWED":"2","FORCED_INCOMP":"0","RTG_ALLOWED":"149.3","ALIGN_DL":"0","ALIGN_IDL":"0","ALIGN_EDGE":"0","ALIGN_BOX":"12","ALIGN_ILB":"11","ALIGN_OLB":"0","ALIGN_SS":"1","ALIGN_FS":"0","ALIGN_SCB":"6","ALIGN_CB":"98","PASS_SNAPS":"60","PRSH_USAGE_PCT":"3.3%","COV_USAGE_PCT":"96.7%","ZONE_PCT":"74.1%","MAN_PCT":"24.1%","MAN_SNAPS":"14","PRESS_COV_PCT":"17.2%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"0","TECH_9":"0"},{"Name":"Kelley Jones","#":"01","POS":"CB","Season":"2025","DEF":"691","RUND":"312","PRSH":"6","COV":"76.8","DEF_GRD":"77.1","RUND_GRD":"75.1","PRSH_GRD":"48.5","COV_GRD":"373","TKL":"28","AST":"5","FIRST_TACKLES":"22","MT":"3","STOP":"5","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"10","INT":"2","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"0","PRESSURE_PCT":"0.0%","CTGT":"45","REC_ALLOWED":"11","COMP_PCT_ALLOWED":"24.4%","PASS_YDS_ALLOWED":"212","TD_ALLOWED":"3","YPR_ALLOWED":"19.3","FIRSTD_ALLOWED":"9","FORCED_INCOMP":"12","RTG_ALLOWED":"50.4","ALIGN_DL":"4","ALIGN_IDL":"0","ALIGN_EDGE":"4","ALIGN_BOX":"56","ALIGN_ILB":"35","ALIGN_OLB":"4","ALIGN_SS":"21","ALIGN_FS":"6","ALIGN_SCB":"27","ALIGN_CB":"598","PASS_SNAPS":"379","PRSH_USAGE_PCT":"1.6%","COV_USAGE_PCT":"98.4%","ZONE_PCT":"51.2%","MAN_PCT":"47.7%","MAN_SNAPS":"178","PRESS_COV_PCT":"28.9%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"0","TECH_9":"1"},{"Name":"Kyle Johnson","#":"17","POS":"CB","Season":"2025","DEF":"6","RUND":"6","PRSH":"0","COV":"","DEF_GRD":"61","RUND_GRD":"60.4","PRSH_GRD":"","COV_GRD":"","TKL":"0","AST":"0","FIRST_TACKLES":"0","MT":"0","STOP":"0","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"","PRESSURE_PCT":"","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"0","ALIGN_IDL":"0","ALIGN_EDGE":"0","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"0","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"6","PASS_SNAPS":"0","PRSH_USAGE_PCT":"0","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"","TECH_1":"","TECH_2":"","TECH_2I":"","TECH_3":"","TECH_4":"","TECH_4I":"","TECH_5":"","TECH_6":"","TECH_6I":"","TECH_7":"","TECH_9":""},{"Name":"Ashun Shepphard","#":"98","POS":"DI","Season":"2025","DEF":"26","RUND":"11","PRSH":"15","COV":"62.2","DEF_GRD":"61.4","RUND_GRD":"57.8","PRSH_GRD":"56.3","COV_GRD":"","TKL":"3","AST":"1","FIRST_TACKLES":"3","MT":"0","STOP":"2","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"0","PRESSURE_PCT":"0.0%","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"26","ALIGN_IDL":"20","ALIGN_EDGE":"6","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"0","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"15","PRSH_USAGE_PCT":"100%","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"1","TECH_4":"0","TECH_4I":"1","TECH_5":"1","TECH_6":"0","TECH_6I":"0","TECH_7":"0","TECH_9":"0"},{"Name":"Corey Clark","#":"94","POS":"DI","Season":"2025","DEF":"25","RUND":"7","PRSH":"18","COV":"60","DEF_GRD":"53.3","RUND_GRD":"65.4","PRSH_GRD":"55.1","COV_GRD":"","TKL":"0","AST":"3","FIRST_TACKLES":"0","MT":"0","STOP":"0","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"0","PRESSURE_PCT":"0.0%","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"25","ALIGN_IDL":"22","ALIGN_EDGE":"3","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"0","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"18","PRSH_USAGE_PCT":"100%","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"11","TECH_1":"2","TECH_2":"1","TECH_2I":"2","TECH_3":"0","TECH_4":"1","TECH_4I":"1","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"0","TECH_9":"0"},{"Name":"DJ Reed","#":"42","POS":"DI","Season":"2025","DEF":"354","RUND":"132","PRSH":"222","COV":"57.7","DEF_GRD":"55.2","RUND_GRD":"55.8","PRSH_GRD":"55.7","COV_GRD":"","TKL":"14","AST":"7","FIRST_TACKLES":"12","MT":"5","STOP":"9","SK":"1","HT":"7","HU":"15","TPR":"23","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"5.4%","PRESSURE_PCT":"10.4%","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"354","ALIGN_IDL":"180","ALIGN_EDGE":"174","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"1","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"222","PRSH_USAGE_PCT":"100%","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"0","TECH_1":"0","TECH_2":"7","TECH_2I":"5","TECH_3":"33","TECH_4":"14","TECH_4I":"55","TECH_5":"11","TECH_6":"12","TECH_6I":"14","TECH_7":"7","TECH_9":"3"},{"Name":"Diesel Moye","#":"99","POS":"DI","Season":"2025","DEF":"132","RUND":"86","PRSH":"46","COV":"","DEF_GRD":"60.8","RUND_GRD":"61.9","PRSH_GRD":"55.4","COV_GRD":"","TKL":"6","AST":"1","FIRST_TACKLES":"8","MT":"1","STOP":"3","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"1","PR_WIN_PCT":"0","PRESSURE_PCT":"0.0%","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"132","ALIGN_IDL":"132","ALIGN_EDGE":"0","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"0","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"46","PRSH_USAGE_PCT":"100%","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"18","TECH_1":"4","TECH_2":"1","TECH_2I":"13","TECH_3":"2","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"0","TECH_9":"0"},{"Name":"Jamil Burroughs","#":"88","POS":"DI","Season":"2025","DEF":"170","RUND":"94","PRSH":"76","COV":"60","DEF_GRD":"54.8","RUND_GRD":"48.2","PRSH_GRD":"65.2","COV_GRD":"","TKL":"8","AST":"4","FIRST_TACKLES":"9","MT":"0","STOP":"2","SK":"0","HT":"1","HU":"6","TPR":"7","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"2","PR_WIN_PCT":"9.2%","PRESSURE_PCT":"9.2%","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"170","ALIGN_IDL":"112","ALIGN_EDGE":"58","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"0","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"76","PRSH_USAGE_PCT":"100%","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"4","TECH_1":"2","TECH_2":"1","TECH_2I":"8","TECH_3":"10","TECH_4":"9","TECH_4I":"16","TECH_5":"2","TECH_6":"0","TECH_6I":"2","TECH_7":"0","TECH_9":"0"},{"Name":"Jaray Bledsoe","#":"92","POS":"DI","Season":"2025","DEF":"349","RUND":"133","PRSH":"216","COV":"54.7","DEF_GRD":"56.3","RUND_GRD":"49.7","PRSH_GRD":"64.3","COV_GRD":"","TKL":"14","AST":"10","FIRST_TACKLES":"25","MT":"8","STOP":"7","SK":"2","HT":"3","HU":"13","TPR":"18","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"4","PR_WIN_PCT":"7.9%","PRESSURE_PCT":"8.3%","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"349","ALIGN_IDL":"339","ALIGN_EDGE":"10","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"0","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"216","PRSH_USAGE_PCT":"100%","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"98","TECH_1":"17","TECH_2":"8","TECH_2I":"39","TECH_3":"9","TECH_4":"1","TECH_4I":"8","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"0","TECH_9":"1"},{"Name":"Kalvin Dinkins","#":"35","POS":"DI","Season":"2025","DEF":"395","RUND":"206","PRSH":"188","COV":"67.7","DEF_GRD":"57.4","RUND_GRD":"54.9","PRSH_GRD":"57.8","COV_GRD":"1","TKL":"15","AST":"3","FIRST_TACKLES":"21","MT":"5","STOP":"11","SK":"1","HT":"2","HU":"4","TPR":"7","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"4","PR_WIN_PCT":"2.7%","PRESSURE_PCT":"3.7%","CTGT":"0","REC_ALLOWED":"0","COMP_PCT_ALLOWED":"0.0%","PASS_YDS_ALLOWED":"0","TD_ALLOWED":"0","YPR_ALLOWED":"0.0","FIRSTD_ALLOWED":"0","FORCED_INCOMP":"0","RTG_ALLOWED":"0.0","ALIGN_DL":"393","ALIGN_IDL":"391","ALIGN_EDGE":"2","ALIGN_BOX":"2","ALIGN_ILB":"2","ALIGN_OLB":"0","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"189","PRSH_USAGE_PCT":"99.5%","COV_USAGE_PCT":"0.5%","ZONE_PCT":"100%","MAN_PCT":"0","MAN_SNAPS":"0","PRESS_COV_PCT":"0","TECH_0":"94","TECH_1":"10","TECH_2":"8","TECH_2I":"48","TECH_3":"6","TECH_4":"0","TECH_4I":"1","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"0","TECH_9":"0"},{"Name":"Kedrick Bingley-Jones","#":"22","POS":"DI","Season":"2025","DEF":"340","RUND":"171","PRSH":"169","COV":"60.4","DEF_GRD":"60.6","RUND_GRD":"58.1","PRSH_GRD":"61.3","COV_GRD":"","TKL":"14","AST":"7","FIRST_TACKLES":"12","MT":"2","STOP":"5","SK":"0","HT":"0","HU":"8","TPR":"8","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"6.5%","PRESSURE_PCT":"4.7%","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"340","ALIGN_IDL":"214","ALIGN_EDGE":"126","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"0","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"169","PRSH_USAGE_PCT":"100%","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"15","TECH_1":"0","TECH_2":"4","TECH_2I":"8","TECH_3":"41","TECH_4":"4","TECH_4I":"39","TECH_5":"5","TECH_6":"0","TECH_6I":"2","TECH_7":"0","TECH_9":"0"},{"Name":"Ray Thomas","#":"25","POS":"DI","Season":"2025","DEF":"70","RUND":"45","PRSH":"25","COV":"60","DEF_GRD":"76.9","RUND_GRD":"82.6","PRSH_GRD":"55.2","COV_GRD":"","TKL":"9","AST":"4","FIRST_TACKLES":"7","MT":"0","STOP":"7","SK":"1","HT":"0","HU":"0","TPR":"1","PBU":"0","INT":"0","FF":"1","FR":"0","TFL_NG":"1","PR_WIN_PCT":"0","PRESSURE_PCT":"4.0%","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"70","ALIGN_IDL":"38","ALIGN_EDGE":"32","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"0","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"25","PRSH_USAGE_PCT":"100%","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"0","TECH_1":"0","TECH_2":"2","TECH_2I":"0","TECH_3":"4","TECH_4":"0","TECH_4I":"7","TECH_5":"2","TECH_6":"0","TECH_6I":"1","TECH_7":"0","TECH_9":"0"},{"Name":"Terrance Hibbler Jr.","#":"97","POS":"DI","Season":"2025","DEF":"11","RUND":"8","PRSH":"3","COV":"","DEF_GRD":"53.6","RUND_GRD":"60.6","PRSH_GRD":"67.5","COV_GRD":"","TKL":"1","AST":"0","FIRST_TACKLES":"1","MT":"0","STOP":"1","SK":"0","HT":"0","HU":"1","TPR":"1","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"33.3%","PRESSURE_PCT":"33.3%","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"11","ALIGN_IDL":"11","ALIGN_EDGE":"0","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"0","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"3","PRSH_USAGE_PCT":"100%","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"2","TECH_1":"1","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"0","TECH_9":"0"},{"Name":"Branden Jennings","#":"44","POS":"ED","Season":"2025","DEF":"484","RUND":"244","PRSH":"160","COV":"69.3","DEF_GRD":"60.9","RUND_GRD":"64.2","PRSH_GRD":"53.3","COV_GRD":"80","TKL":"29","AST":"17","FIRST_TACKLES":"31","MT":"6","STOP":"16","SK":"0","HT":"1","HU":"8","TPR":"9","PBU":"1","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"5.0%","PRESSURE_PCT":"5.6%","CTGT":"8","REC_ALLOWED":"5","COMP_PCT_ALLOWED":"62.5%","PASS_YDS_ALLOWED":"53","TD_ALLOWED":"0","YPR_ALLOWED":"10.6","FIRSTD_ALLOWED":"3","FORCED_INCOMP":"1","RTG_ALLOWED":"81.8","ALIGN_DL":"320","ALIGN_IDL":"2","ALIGN_EDGE":"318","ALIGN_BOX":"159","ALIGN_ILB":"159","ALIGN_OLB":"229","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"5","ALIGN_CB":"0","PASS_SNAPS":"240","PRSH_USAGE_PCT":"66.7%","COV_USAGE_PCT":"33.3%","ZONE_PCT":"92.5%","MAN_PCT":"6.3%","MAN_SNAPS":"5","PRESS_COV_PCT":"3.8%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"1","TECH_4I":"1","TECH_5":"8","TECH_6":"33","TECH_6I":"9","TECH_7":"11","TECH_9":"24"},{"Name":"Deonte Anderson","#":"06","POS":"ED","Season":"2025","DEF":"238","RUND":"127","PRSH":"110","COV":"60.6","DEF_GRD":"53.5","RUND_GRD":"54.1","PRSH_GRD":"58.1","COV_GRD":"1","TKL":"8","AST":"5","FIRST_TACKLES":"12","MT":"4","STOP":"1","SK":"1","HT":"1","HU":"7","TPR":"9","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"1","PR_WIN_PCT":"7.3%","PRESSURE_PCT":"8.2%","CTGT":"0","REC_ALLOWED":"0","COMP_PCT_ALLOWED":"0.0%","PASS_YDS_ALLOWED":"0","TD_ALLOWED":"0","YPR_ALLOWED":"0.0","FIRSTD_ALLOWED":"0","FORCED_INCOMP":"0","RTG_ALLOWED":"0.0","ALIGN_DL":"238","ALIGN_IDL":"2","ALIGN_EDGE":"236","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"14","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"111","PRSH_USAGE_PCT":"99.1%","COV_USAGE_PCT":"0.9%","ZONE_PCT":"0","MAN_PCT":"100%","MAN_SNAPS":"1","PRESS_COV_PCT":"0","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"12","TECH_4I":"18","TECH_5":"11","TECH_6":"14","TECH_6I":"17","TECH_7":"2","TECH_9":"8"},{"Name":"Joseph Head Jr.","#":"46","POS":"ED","Season":"2025","DEF":"63","RUND":"30","PRSH":"33","COV":"56.7","DEF_GRD":"65.9","RUND_GRD":"76.4","PRSH_GRD":"60.7","COV_GRD":"","TKL":"2","AST":"1","FIRST_TACKLES":"5","MT":"1","STOP":"1","SK":"0","HT":"0","HU":"3","TPR":"3","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"12.1%","PRESSURE_PCT":"9.1%","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"63","ALIGN_IDL":"3","ALIGN_EDGE":"60","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"8","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"33","PRSH_USAGE_PCT":"100%","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"1","TECH_4I":"7","TECH_5":"1","TECH_6":"6","TECH_6I":"1","TECH_7":"2","TECH_9":"1"},{"Name":"Malick Sylla","#":"08","POS":"ED","Season":"2025","DEF":"392","RUND":"170","PRSH":"148","COV":"65.5","DEF_GRD":"61","RUND_GRD":"57.1","PRSH_GRD":"62.7","COV_GRD":"74","TKL":"23","AST":"8","FIRST_TACKLES":"25","MT":"5","STOP":"9","SK":"1","HT":"8","HU":"15","TPR":"24","PBU":"0","INT":"0","FF":"0","FR":"1","TFL_NG":"6","PR_WIN_PCT":"12.2%","PRESSURE_PCT":"16.2%","CTGT":"6","REC_ALLOWED":"5","COMP_PCT_ALLOWED":"83.3%","PASS_YDS_ALLOWED":"49","TD_ALLOWED":"0","YPR_ALLOWED":"9.8","FIRSTD_ALLOWED":"1","FORCED_INCOMP":"1","RTG_ALLOWED":"100.7","ALIGN_DL":"260","ALIGN_IDL":"3","ALIGN_EDGE":"257","ALIGN_BOX":"127","ALIGN_ILB":"127","ALIGN_OLB":"169","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"5","ALIGN_CB":"0","PASS_SNAPS":"222","PRSH_USAGE_PCT":"66.7%","COV_USAGE_PCT":"33.3%","ZONE_PCT":"96.0%","MAN_PCT":"4.0%","MAN_SNAPS":"3","PRESS_COV_PCT":"0","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"1","TECH_4I":"1","TECH_5":"2","TECH_6":"25","TECH_6I":"24","TECH_7":"17","TECH_9":"23"},{"Name":"Red Hibbler","#":"27","POS":"ED","Season":"2025","DEF":"270","RUND":"128","PRSH":"140","COV":"64.8","DEF_GRD":"72.1","RUND_GRD":"74.8","PRSH_GRD":"64.3","COV_GRD":"2","TKL":"9","AST":"5","FIRST_TACKLES":"12","MT":"2","STOP":"8","SK":"1","HT":"0","HU":"14","TPR":"15","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"3","PR_WIN_PCT":"12.9%","PRESSURE_PCT":"10.7%","CTGT":"0","REC_ALLOWED":"0","COMP_PCT_ALLOWED":"0.0%","PASS_YDS_ALLOWED":"0","TD_ALLOWED":"0","YPR_ALLOWED":"0.0","FIRSTD_ALLOWED":"0","FORCED_INCOMP":"0","RTG_ALLOWED":"0.0","ALIGN_DL":"270","ALIGN_IDL":"3","ALIGN_EDGE":"267","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"23","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"142","PRSH_USAGE_PCT":"98.6%","COV_USAGE_PCT":"1.4%","ZONE_PCT":"100%","MAN_PCT":"0","MAN_SNAPS":"0","PRESS_COV_PCT":"0","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"29","TECH_4I":"23","TECH_5":"10","TECH_6":"12","TECH_6I":"12","TECH_7":"16","TECH_9":"11"},{"Name":"Trevion Williams","#":"23","POS":"ED","Season":"2025","DEF":"296","RUND":"148","PRSH":"144","COV":"52.4","DEF_GRD":"61.8","RUND_GRD":"66.9","PRSH_GRD":"58.6","COV_GRD":"4","TKL":"13","AST":"4","FIRST_TACKLES":"12","MT":"1","STOP":"9","SK":"2","HT":"1","HU":"6","TPR":"9","PBU":"0","INT":"0","FF":"2","FR":"0","TFL_NG":"2","PR_WIN_PCT":"5.6%","PRESSURE_PCT":"6.3%","CTGT":"0","REC_ALLOWED":"0","COMP_PCT_ALLOWED":"0.0%","PASS_YDS_ALLOWED":"0","TD_ALLOWED":"0","YPR_ALLOWED":"0.0","FIRSTD_ALLOWED":"0","FORCED_INCOMP":"0","RTG_ALLOWED":"0.0","ALIGN_DL":"296","ALIGN_IDL":"8","ALIGN_EDGE":"288","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"14","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"148","PRSH_USAGE_PCT":"97.3%","COV_USAGE_PCT":"2.7%","ZONE_PCT":"100%","MAN_PCT":"0","MAN_SNAPS":"0","PRESS_COV_PCT":"0","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"8","TECH_4I":"38","TECH_5":"12","TECH_6":"15","TECH_6I":"14","TECH_7":"9","TECH_9":"3"},{"Name":"Will Whitson","#":"43","POS":"ED","Season":"2025","DEF":"46","RUND":"18","PRSH":"28","COV":"","DEF_GRD":"81.1","RUND_GRD":"75.4","PRSH_GRD":"74.8","COV_GRD":"","TKL":"3","AST":"2","FIRST_TACKLES":"5","MT":"0","STOP":"3","SK":"2","HT":"0","HU":"4","TPR":"6","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"3","PR_WIN_PCT":"21.4%","PRESSURE_PCT":"21.4%","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"46","ALIGN_IDL":"2","ALIGN_EDGE":"44","ALIGN_BOX":"0","ALIGN_ILB":"0","ALIGN_OLB":"4","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"28","PRSH_USAGE_PCT":"100%","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"1","TECH_4":"2","TECH_4I":"5","TECH_5":"2","TECH_6":"5","TECH_6I":"3","TECH_7":"2","TECH_9":"2"},{"Name":"AJ Rice","#":"32","POS":"LB","Season":"2025","DEF":"3","RUND":"3","PRSH":"0","COV":"","DEF_GRD":"71.5","RUND_GRD":"66.9","PRSH_GRD":"","COV_GRD":"","TKL":"0","AST":"1","FIRST_TACKLES":"0","MT":"0","STOP":"0","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"","PRESSURE_PCT":"","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"0","ALIGN_IDL":"0","ALIGN_EDGE":"0","ALIGN_BOX":"3","ALIGN_ILB":"3","ALIGN_OLB":"0","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"0","PRSH_USAGE_PCT":"0","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"","TECH_1":"","TECH_2":"","TECH_2I":"","TECH_3":"","TECH_4":"","TECH_4I":"","TECH_5":"","TECH_6":"","TECH_6I":"","TECH_7":"","TECH_9":""},{"Name":"Derion Gullette","#":"16","POS":"LB","Season":"2025","DEF":"244","RUND":"116","PRSH":"28","COV":"56.9","DEF_GRD":"68.3","RUND_GRD":"73","PRSH_GRD":"70.7","COV_GRD":"100","TKL":"25","AST":"11","FIRST_TACKLES":"22","MT":"8","STOP":"11","SK":"2","HT":"0","HU":"2","TPR":"4","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"1","PR_WIN_PCT":"10.7%","PRESSURE_PCT":"14.3%","CTGT":"8","REC_ALLOWED":"7","COMP_PCT_ALLOWED":"87.5%","PASS_YDS_ALLOWED":"114","TD_ALLOWED":"1","YPR_ALLOWED":"16.3","FIRSTD_ALLOWED":"5","FORCED_INCOMP":"0","RTG_ALLOWED":"158.3","ALIGN_DL":"20","ALIGN_IDL":"0","ALIGN_EDGE":"20","ALIGN_BOX":"190","ALIGN_ILB":"189","ALIGN_OLB":"20","ALIGN_SS":"1","ALIGN_FS":"0","ALIGN_SCB":"33","ALIGN_CB":"1","PASS_SNAPS":"128","PRSH_USAGE_PCT":"21.9%","COV_USAGE_PCT":"78.1%","ZONE_PCT":"82.0%","MAN_PCT":"18.0%","MAN_SNAPS":"18","PRESS_COV_PCT":"2.0%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"1","TECH_6I":"1","TECH_7":"1","TECH_9":"6"},{"Name":"Jalen Smith","#":"10","POS":"LB","Season":"2025","DEF":"372","RUND":"162","PRSH":"35","COV":"62","DEF_GRD":"62.7","RUND_GRD":"64.6","PRSH_GRD":"54.2","COV_GRD":"175","TKL":"40","AST":"18","FIRST_TACKLES":"40","MT":"13","STOP":"11","SK":"0","HT":"3","HU":"0","TPR":"3","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"4","PR_WIN_PCT":"2.9%","PRESSURE_PCT":"8.6%","CTGT":"26","REC_ALLOWED":"22","COMP_PCT_ALLOWED":"84.6%","PASS_YDS_ALLOWED":"205","TD_ALLOWED":"1","YPR_ALLOWED":"9.3","FIRSTD_ALLOWED":"9","FORCED_INCOMP":"0","RTG_ALLOWED":"112.3","ALIGN_DL":"11","ALIGN_IDL":"0","ALIGN_EDGE":"11","ALIGN_BOX":"287","ALIGN_ILB":"287","ALIGN_OLB":"11","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"74","ALIGN_CB":"0","PASS_SNAPS":"210","PRSH_USAGE_PCT":"16.7%","COV_USAGE_PCT":"83.3%","ZONE_PCT":"81.7%","MAN_PCT":"18.3%","MAN_SNAPS":"32","PRESS_COV_PCT":"1.1%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"1","TECH_6I":"0","TECH_7":"1","TECH_9":"3"},{"Name":"LaKendrick James","#":"31","POS":"LB","Season":"2025","DEF":"24","RUND":"10","PRSH":"8","COV":"73.5","DEF_GRD":"78.5","RUND_GRD":"74.9","PRSH_GRD":"61","COV_GRD":"6","TKL":"4","AST":"1","FIRST_TACKLES":"1","MT":"0","STOP":"1","SK":"0","HT":"0","HU":"1","TPR":"1","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"12.5%","PRESSURE_PCT":"12.5%","CTGT":"0","REC_ALLOWED":"0","COMP_PCT_ALLOWED":"0.0%","PASS_YDS_ALLOWED":"0","TD_ALLOWED":"0","YPR_ALLOWED":"0.0","FIRSTD_ALLOWED":"0","FORCED_INCOMP":"0","RTG_ALLOWED":"0.0","ALIGN_DL":"10","ALIGN_IDL":"0","ALIGN_EDGE":"10","ALIGN_BOX":"13","ALIGN_ILB":"13","ALIGN_OLB":"8","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"1","ALIGN_CB":"0","PASS_SNAPS":"14","PRSH_USAGE_PCT":"57.1%","COV_USAGE_PCT":"42.9%","ZONE_PCT":"100%","MAN_PCT":"0","MAN_SNAPS":"0","PRESS_COV_PCT":"0","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"5","TECH_6I":"0","TECH_7":"0","TECH_9":"0"},{"Name":"Montrell Chapman","#":"30","POS":"LB","Season":"2025","DEF":"18","RUND":"4","PRSH":"0","COV":"49.7","DEF_GRD":"46.7","RUND_GRD":"53.4","PRSH_GRD":"","COV_GRD":"14","TKL":"1","AST":"1","FIRST_TACKLES":"0","MT":"0","STOP":"1","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"","PRESSURE_PCT":"","CTGT":"3","REC_ALLOWED":"2","COMP_PCT_ALLOWED":"66.7%","PASS_YDS_ALLOWED":"18","TD_ALLOWED":"0","YPR_ALLOWED":"9.0","FIRSTD_ALLOWED":"0","FORCED_INCOMP":"0","RTG_ALLOWED":"82.6","ALIGN_DL":"0","ALIGN_IDL":"0","ALIGN_EDGE":"0","ALIGN_BOX":"11","ALIGN_ILB":"11","ALIGN_OLB":"0","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"7","ALIGN_CB":"0","PASS_SNAPS":"14","PRSH_USAGE_PCT":"0","COV_USAGE_PCT":"100%","ZONE_PCT":"100%","MAN_PCT":"0","MAN_SNAPS":"0","PRESS_COV_PCT":"0","TECH_0":"","TECH_1":"","TECH_2":"","TECH_2I":"","TECH_3":"","TECH_4":"","TECH_4I":"","TECH_5":"","TECH_6":"","TECH_6I":"","TECH_7":"","TECH_9":""},{"Name":"Nevaeh Sanders","#":"37","POS":"LB","Season":"2025","DEF":"117","RUND":"52","PRSH":"31","COV":"48.4","DEF_GRD":"61.3","RUND_GRD":"74.7","PRSH_GRD":"54.5","COV_GRD":"34","TKL":"6","AST":"6","FIRST_TACKLES":"7","MT":"2","STOP":"2","SK":"0","HT":"0","HU":"7","TPR":"7","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"1","PR_WIN_PCT":"9.7%","PRESSURE_PCT":"22.6%","CTGT":"6","REC_ALLOWED":"6","COMP_PCT_ALLOWED":"100%","PASS_YDS_ALLOWED":"40","TD_ALLOWED":"0","YPR_ALLOWED":"6.7","FIRSTD_ALLOWED":"2","FORCED_INCOMP":"0","RTG_ALLOWED":"94.4","ALIGN_DL":"69","ALIGN_IDL":"0","ALIGN_EDGE":"69","ALIGN_BOX":"42","ALIGN_ILB":"42","ALIGN_OLB":"64","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"6","ALIGN_CB":"0","PASS_SNAPS":"65","PRSH_USAGE_PCT":"47.7%","COV_USAGE_PCT":"52.3%","ZONE_PCT":"97.1%","MAN_PCT":"0","MAN_SNAPS":"0","PRESS_COV_PCT":"0","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"1","TECH_6":"2","TECH_6I":"0","TECH_7":"3","TECH_9":"6"},{"Name":"Nic Mitchell","#":"40","POS":"LB","Season":"2025","DEF":"590","RUND":"297","PRSH":"52","COV":"62.5","DEF_GRD":"65.2","RUND_GRD":"65.9","PRSH_GRD":"60.7","COV_GRD":"241","TKL":"43","AST":"20","FIRST_TACKLES":"49","MT":"8","STOP":"16","SK":"1","HT":"2","HU":"4","TPR":"7","PBU":"0","INT":"1","FF":"0","FR":"1","TFL_NG":"8","PR_WIN_PCT":"7.7%","PRESSURE_PCT":"13.5%","CTGT":"32","REC_ALLOWED":"25","COMP_PCT_ALLOWED":"78.1%","PASS_YDS_ALLOWED":"184","TD_ALLOWED":"1","YPR_ALLOWED":"7.4","FIRSTD_ALLOWED":"8","FORCED_INCOMP":"0","RTG_ALLOWED":"88.0","ALIGN_DL":"40","ALIGN_IDL":"0","ALIGN_EDGE":"40","ALIGN_BOX":"434","ALIGN_ILB":"434","ALIGN_OLB":"40","ALIGN_SS":"0","ALIGN_FS":"1","ALIGN_SCB":"112","ALIGN_CB":"3","PASS_SNAPS":"293","PRSH_USAGE_PCT":"17.8%","COV_USAGE_PCT":"82.3%","ZONE_PCT":"83.8%","MAN_PCT":"14.5%","MAN_SNAPS":"35","PRESS_COV_PCT":"0.8%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"1","TECH_9":"7"},{"Name":"Tyler Lockhart","#":"11","POS":"LB","Season":"2025","DEF":"220","RUND":"109","PRSH":"18","COV":"51.2","DEF_GRD":"50.4","RUND_GRD":"56.9","PRSH_GRD":"56.2","COV_GRD":"93","TKL":"22","AST":"8","FIRST_TACKLES":"21","MT":"1","STOP":"10","SK":"0","HT":"0","HU":"3","TPR":"3","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"5.6%","PRESSURE_PCT":"16.7%","CTGT":"7","REC_ALLOWED":"5","COMP_PCT_ALLOWED":"71.4%","PASS_YDS_ALLOWED":"48","TD_ALLOWED":"0","YPR_ALLOWED":"9.6","FIRSTD_ALLOWED":"1","FORCED_INCOMP":"0","RTG_ALLOWED":"90.2","ALIGN_DL":"19","ALIGN_IDL":"0","ALIGN_EDGE":"19","ALIGN_BOX":"174","ALIGN_ILB":"173","ALIGN_OLB":"19","ALIGN_SS":"1","ALIGN_FS":"0","ALIGN_SCB":"27","ALIGN_CB":"0","PASS_SNAPS":"111","PRSH_USAGE_PCT":"16.2%","COV_USAGE_PCT":"83.8%","ZONE_PCT":"80.7%","MAN_PCT":"18.3%","MAN_SNAPS":"17","PRESS_COV_PCT":"2.1%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"1","TECH_6I":"0","TECH_7":"0","TECH_9":"1"},{"Name":"Tyshun Willis","#":"41","POS":"LB","Season":"2025","DEF":"4","RUND":"3","PRSH":"1","COV":"","DEF_GRD":"37.5","RUND_GRD":"46.6","PRSH_GRD":"60","COV_GRD":"","TKL":"0","AST":"0","FIRST_TACKLES":"1","MT":"1","STOP":"0","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"0","PRESSURE_PCT":"0.0%","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"1","ALIGN_IDL":"0","ALIGN_EDGE":"1","ALIGN_BOX":"3","ALIGN_ILB":"3","ALIGN_OLB":"1","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"1","PRSH_USAGE_PCT":"100%","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"0","TECH_9":"0"},{"Name":"Zakari Tillman","#":"07","POS":"LB","Season":"2025","DEF":"404","RUND":"190","PRSH":"33","COV":"50.7","DEF_GRD":"53.6","RUND_GRD":"62.6","PRSH_GRD":"57.8","COV_GRD":"181","TKL":"30","AST":"8","FIRST_TACKLES":"35","MT":"12","STOP":"16","SK":"1","HT":"1","HU":"3","TPR":"5","PBU":"0","INT":"1","FF":"0","FR":"0","TFL_NG":"6","PR_WIN_PCT":"6.1%","PRESSURE_PCT":"15.2%","CTGT":"21","REC_ALLOWED":"17","COMP_PCT_ALLOWED":"81.0%","PASS_YDS_ALLOWED":"161","TD_ALLOWED":"0","YPR_ALLOWED":"9.5","FIRSTD_ALLOWED":"7","FORCED_INCOMP":"0","RTG_ALLOWED":"78.8","ALIGN_DL":"28","ALIGN_IDL":"0","ALIGN_EDGE":"28","ALIGN_BOX":"320","ALIGN_ILB":"317","ALIGN_OLB":"28","ALIGN_SS":"3","ALIGN_FS":"1","ALIGN_SCB":"53","ALIGN_CB":"2","PASS_SNAPS":"214","PRSH_USAGE_PCT":"15.4%","COV_USAGE_PCT":"84.6%","ZONE_PCT":"82.9%","MAN_PCT":"15.5%","MAN_SNAPS":"28","PRESS_COV_PCT":"1.7%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"0","TECH_9":"3"},{"Name":"Brylan Lanier","#":"03","POS":"S","Season":"2025","DEF":"652","RUND":"294","PRSH":"10","COV":"61.2","DEF_GRD":"60.6","RUND_GRD":"56.9","PRSH_GRD":"66.7","COV_GRD":"348","TKL":"52","AST":"11","FIRST_TACKLES":"58","MT":"13","STOP":"6","SK":"1","HT":"0","HU":"0","TPR":"1","PBU":"1","INT":"4","FF":"0","FR":"0","TFL_NG":"1","PR_WIN_PCT":"0","PRESSURE_PCT":"10.0%","CTGT":"48","REC_ALLOWED":"29","COMP_PCT_ALLOWED":"60.4%","PASS_YDS_ALLOWED":"384","TD_ALLOWED":"3","YPR_ALLOWED":"13.2","FIRSTD_ALLOWED":"16","FORCED_INCOMP":"3","RTG_ALLOWED":"71.9","ALIGN_DL":"4","ALIGN_IDL":"0","ALIGN_EDGE":"4","ALIGN_BOX":"322","ALIGN_ILB":"146","ALIGN_OLB":"4","ALIGN_SS":"176","ALIGN_FS":"137","ALIGN_SCB":"174","ALIGN_CB":"15","PASS_SNAPS":"358","PRSH_USAGE_PCT":"2.8%","COV_USAGE_PCT":"97.2%","ZONE_PCT":"72.7%","MAN_PCT":"26.4%","MAN_SNAPS":"92","PRESS_COV_PCT":"6.9%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"0","TECH_9":"1"},{"Name":"Cyrus Reyes","#":"19","POS":"S","Season":"2025","DEF":"36","RUND":"14","PRSH":"0","COV":"55.4","DEF_GRD":"56.9","RUND_GRD":"61.8","PRSH_GRD":"","COV_GRD":"22","TKL":"1","AST":"0","FIRST_TACKLES":"2","MT":"0","STOP":"0","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"1","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"","PRESSURE_PCT":"","CTGT":"3","REC_ALLOWED":"1","COMP_PCT_ALLOWED":"33.3%","PASS_YDS_ALLOWED":"11","TD_ALLOWED":"0","YPR_ALLOWED":"11.0","FIRSTD_ALLOWED":"1","FORCED_INCOMP":"1","RTG_ALLOWED":"45.1","ALIGN_DL":"0","ALIGN_IDL":"0","ALIGN_EDGE":"0","ALIGN_BOX":"17","ALIGN_ILB":"2","ALIGN_OLB":"0","ALIGN_SS":"15","ALIGN_FS":"11","ALIGN_SCB":"8","ALIGN_CB":"0","PASS_SNAPS":"22","PRSH_USAGE_PCT":"0","COV_USAGE_PCT":"100%","ZONE_PCT":"95.5%","MAN_PCT":"4.5%","MAN_SNAPS":"1","PRESS_COV_PCT":"0","TECH_0":"","TECH_1":"","TECH_2":"","TECH_2I":"","TECH_3":"","TECH_4":"","TECH_4I":"","TECH_5":"","TECH_6":"","TECH_6I":"","TECH_7":"","TECH_9":""},{"Name":"Fatt Forrest","#":"00","POS":"S","Season":"2025","DEF":"16","RUND":"8","PRSH":"0","COV":"65.3","DEF_GRD":"70.5","RUND_GRD":"70.6","PRSH_GRD":"","COV_GRD":"8","TKL":"1","AST":"1","FIRST_TACKLES":"1","MT":"0","STOP":"0","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"","PRESSURE_PCT":"","CTGT":"0","REC_ALLOWED":"0","COMP_PCT_ALLOWED":"0.0%","PASS_YDS_ALLOWED":"0","TD_ALLOWED":"0","YPR_ALLOWED":"0.0","FIRSTD_ALLOWED":"0","FORCED_INCOMP":"0","RTG_ALLOWED":"0.0","ALIGN_DL":"0","ALIGN_IDL":"0","ALIGN_EDGE":"0","ALIGN_BOX":"6","ALIGN_ILB":"6","ALIGN_OLB":"0","ALIGN_SS":"0","ALIGN_FS":"0","ALIGN_SCB":"10","ALIGN_CB":"0","PASS_SNAPS":"8","PRSH_USAGE_PCT":"0","COV_USAGE_PCT":"100%","ZONE_PCT":"100%","MAN_PCT":"0","MAN_SNAPS":"0","PRESS_COV_PCT":"0","TECH_0":"","TECH_1":"","TECH_2":"","TECH_2I":"","TECH_3":"","TECH_4":"","TECH_4I":"","TECH_5":"","TECH_6":"","TECH_6I":"","TECH_7":"","TECH_9":""},{"Name":"Hunter Washington","#":"21","POS":"S","Season":"2025","DEF":"443","RUND":"211","PRSH":"5","COV":"52.8","DEF_GRD":"50.7","RUND_GRD":"52.8","PRSH_GRD":"56.1","COV_GRD":"227","TKL":"35","AST":"7","FIRST_TACKLES":"30","MT":"8","STOP":"4","SK":"0","HT":"0","HU":"1","TPR":"1","PBU":"1","INT":"1","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"0","PRESSURE_PCT":"20.0%","CTGT":"24","REC_ALLOWED":"16","COMP_PCT_ALLOWED":"66.7%","PASS_YDS_ALLOWED":"216","TD_ALLOWED":"3","YPR_ALLOWED":"13.5","FIRSTD_ALLOWED":"11","FORCED_INCOMP":"1","RTG_ALLOWED":"117.4","ALIGN_DL":"6","ALIGN_IDL":"0","ALIGN_EDGE":"6","ALIGN_BOX":"208","ALIGN_ILB":"59","ALIGN_OLB":"6","ALIGN_SS":"149","ALIGN_FS":"122","ALIGN_SCB":"101","ALIGN_CB":"6","PASS_SNAPS":"232","PRSH_USAGE_PCT":"2.2%","COV_USAGE_PCT":"97.8%","ZONE_PCT":"78.4%","MAN_PCT":"20.7%","MAN_SNAPS":"47","PRESS_COV_PCT":"7.5%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"2","TECH_6I":"0","TECH_7":"0","TECH_9":"0"},{"Name":"Isaac Smith","#":"02","POS":"S","Season":"2025","DEF":"419","RUND":"182","PRSH":"20","COV":"75.5","DEF_GRD":"75.7","RUND_GRD":"75.8","PRSH_GRD":"53.2","COV_GRD":"217","TKL":"33","AST":"15","FIRST_TACKLES":"33","MT":"5","STOP":"11","SK":"1","HT":"0","HU":"2","TPR":"3","PBU":"5","INT":"1","FF":"2","FR":"1","TFL_NG":"1","PR_WIN_PCT":"10.0%","PRESSURE_PCT":"15.0%","CTGT":"16","REC_ALLOWED":"6","COMP_PCT_ALLOWED":"37.5%","PASS_YDS_ALLOWED":"69","TD_ALLOWED":"0","YPR_ALLOWED":"11.5","FIRSTD_ALLOWED":"4","FORCED_INCOMP":"5","RTG_ALLOWED":"25.3","ALIGN_DL":"61","ALIGN_IDL":"0","ALIGN_EDGE":"61","ALIGN_BOX":"147","ALIGN_ILB":"104","ALIGN_OLB":"61","ALIGN_SS":"43","ALIGN_FS":"139","ALIGN_SCB":"69","ALIGN_CB":"3","PASS_SNAPS":"237","PRSH_USAGE_PCT":"8.4%","COV_USAGE_PCT":"91.6%","ZONE_PCT":"81.6%","MAN_PCT":"18.0%","MAN_SNAPS":"39","PRESS_COV_PCT":"6.5%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"0","TECH_9":"6"},{"Name":"Ja'Bryis Stewart","#":"36","POS":"S","Season":"2025","DEF":"16","RUND":"9","PRSH":"0","COV":"63.7","DEF_GRD":"69.1","RUND_GRD":"70.6","PRSH_GRD":"","COV_GRD":"7","TKL":"1","AST":"1","FIRST_TACKLES":"0","MT":"0","STOP":"1","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"","PRESSURE_PCT":"","CTGT":"0","REC_ALLOWED":"0","COMP_PCT_ALLOWED":"0.0%","PASS_YDS_ALLOWED":"0","TD_ALLOWED":"0","YPR_ALLOWED":"0.0","FIRSTD_ALLOWED":"0","FORCED_INCOMP":"0","RTG_ALLOWED":"0.0","ALIGN_DL":"0","ALIGN_IDL":"0","ALIGN_EDGE":"0","ALIGN_BOX":"7","ALIGN_ILB":"0","ALIGN_OLB":"0","ALIGN_SS":"7","ALIGN_FS":"8","ALIGN_SCB":"1","ALIGN_CB":"0","PASS_SNAPS":"7","PRSH_USAGE_PCT":"0","COV_USAGE_PCT":"100%","ZONE_PCT":"100%","MAN_PCT":"0","MAN_SNAPS":"0","PRESS_COV_PCT":"0","TECH_0":"","TECH_1":"","TECH_2":"","TECH_2I":"","TECH_3":"","TECH_4":"","TECH_4I":"","TECH_5":"","TECH_6":"","TECH_6I":"","TECH_7":"","TECH_9":""},{"Name":"Jahron Manning","#":"13","POS":"S","Season":"2025","DEF":"643","RUND":"303","PRSH":"8","COV":"47.6","DEF_GRD":"57.4","RUND_GRD":"73.5","PRSH_GRD":"62.7","COV_GRD":"332","TKL":"58","AST":"23","FIRST_TACKLES":"58","MT":"10","STOP":"21","SK":"0","HT":"1","HU":"2","TPR":"3","PBU":"3","INT":"1","FF":"0","FR":"0","TFL_NG":"5","PR_WIN_PCT":"0","PRESSURE_PCT":"37.5%","CTGT":"49","REC_ALLOWED":"26","COMP_PCT_ALLOWED":"53.1%","PASS_YDS_ALLOWED":"390","TD_ALLOWED":"0","YPR_ALLOWED":"15.0","FIRSTD_ALLOWED":"18","FORCED_INCOMP":"3","RTG_ALLOWED":"71.0","ALIGN_DL":"18","ALIGN_IDL":"0","ALIGN_EDGE":"18","ALIGN_BOX":"298","ALIGN_ILB":"136","ALIGN_OLB":"18","ALIGN_SS":"162","ALIGN_FS":"176","ALIGN_SCB":"141","ALIGN_CB":"10","PASS_SNAPS":"340","PRSH_USAGE_PCT":"2.4%","COV_USAGE_PCT":"97.7%","ZONE_PCT":"78.6%","MAN_PCT":"20.8%","MAN_SNAPS":"69","PRESS_COV_PCT":"6.6%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"0","TECH_9":"1"},{"Name":"Stonka Burnside","#":"05","POS":"S","Season":"2025","DEF":"13","RUND":"2","PRSH":"0","COV":"48.6","DEF_GRD":"49.9","RUND_GRD":"60","PRSH_GRD":"","COV_GRD":"11","TKL":"0","AST":"0","FIRST_TACKLES":"0","MT":"0","STOP":"0","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"","PRESSURE_PCT":"","CTGT":"1","REC_ALLOWED":"1","COMP_PCT_ALLOWED":"100%","PASS_YDS_ALLOWED":"7","TD_ALLOWED":"1","YPR_ALLOWED":"7.0","FIRSTD_ALLOWED":"1","FORCED_INCOMP":"0","RTG_ALLOWED":"135.4","ALIGN_DL":"0","ALIGN_IDL":"0","ALIGN_EDGE":"0","ALIGN_BOX":"5","ALIGN_ILB":"3","ALIGN_OLB":"0","ALIGN_SS":"2","ALIGN_FS":"8","ALIGN_SCB":"0","ALIGN_CB":"0","PASS_SNAPS":"11","PRSH_USAGE_PCT":"0","COV_USAGE_PCT":"100%","ZONE_PCT":"100%","MAN_PCT":"0","MAN_SNAPS":"0","PRESS_COV_PCT":"0","TECH_0":"","TECH_1":"","TECH_2":"","TECH_2I":"","TECH_3":"","TECH_4":"","TECH_4I":"","TECH_5":"","TECH_6":"","TECH_6I":"","TECH_7":"","TECH_9":""},{"Name":"Tanner Johnson","#":"28","POS":"S","Season":"2025","DEF":"99","RUND":"60","PRSH":"0","COV":"88.7","DEF_GRD":"74.8","RUND_GRD":"53.5","PRSH_GRD":"48.8","COV_GRD":"39","TKL":"8","AST":"2","FIRST_TACKLES":"12","MT":"8","STOP":"2","SK":"0","HT":"0","HU":"1","TPR":"1","PBU":"1","INT":"0","FF":"1","FR":"0","TFL_NG":"1","PR_WIN_PCT":"","PRESSURE_PCT":"","CTGT":"8","REC_ALLOWED":"6","COMP_PCT_ALLOWED":"75.0%","PASS_YDS_ALLOWED":"44","TD_ALLOWED":"0","YPR_ALLOWED":"7.3","FIRSTD_ALLOWED":"1","FORCED_INCOMP":"1","RTG_ALLOWED":"87.5","ALIGN_DL":"0","ALIGN_IDL":"0","ALIGN_EDGE":"0","ALIGN_BOX":"51","ALIGN_ILB":"16","ALIGN_OLB":"0","ALIGN_SS":"35","ALIGN_FS":"31","ALIGN_SCB":"16","ALIGN_CB":"1","PASS_SNAPS":"39","PRSH_USAGE_PCT":"0","COV_USAGE_PCT":"100%","ZONE_PCT":"87.2%","MAN_PCT":"10.3%","MAN_SNAPS":"4","PRESS_COV_PCT":"0","TECH_0":"","TECH_1":"","TECH_2":"","TECH_2I":"","TECH_3":"","TECH_4":"","TECH_4I":"","TECH_5":"","TECH_6":"","TECH_6I":"","TECH_7":"","TECH_9":""},{"Name":"Tony Mitchell","#":"09","POS":"S","Season":"2025","DEF":"374","RUND":"191","PRSH":"27","COV":"65.9","DEF_GRD":"67.4","RUND_GRD":"66.8","PRSH_GRD":"65.2","COV_GRD":"156","TKL":"18","AST":"8","FIRST_TACKLES":"19","MT":"7","STOP":"6","SK":"0","HT":"0","HU":"6","TPR":"6","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"5","PR_WIN_PCT":"18.5%","PRESSURE_PCT":"22.2%","CTGT":"10","REC_ALLOWED":"9","COMP_PCT_ALLOWED":"90.0%","PASS_YDS_ALLOWED":"72","TD_ALLOWED":"0","YPR_ALLOWED":"8.0","FIRSTD_ALLOWED":"4","FORCED_INCOMP":"0","RTG_ALLOWED":"96.7","ALIGN_DL":"68","ALIGN_IDL":"0","ALIGN_EDGE":"68","ALIGN_BOX":"145","ALIGN_ILB":"98","ALIGN_OLB":"68","ALIGN_SS":"47","ALIGN_FS":"72","ALIGN_SCB":"87","ALIGN_CB":"2","PASS_SNAPS":"183","PRSH_USAGE_PCT":"14.8%","COV_USAGE_PCT":"85.3%","ZONE_PCT":"82.7%","MAN_PCT":"16.0%","MAN_SNAPS":"25","PRESS_COV_PCT":"5.1%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"1","TECH_6I":"1","TECH_7":"0","TECH_9":"5"},{"Name":"Tyler Woodard","#":"12","POS":"S","Season":"2025","DEF":"42","RUND":"19","PRSH":"1","COV":"61.2","DEF_GRD":"66.7","RUND_GRD":"72.6","PRSH_GRD":"60","COV_GRD":"22","TKL":"3","AST":"0","FIRST_TACKLES":"3","MT":"1","STOP":"2","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"1","PR_WIN_PCT":"0","PRESSURE_PCT":"0.0%","CTGT":"1","REC_ALLOWED":"1","COMP_PCT_ALLOWED":"100%","PASS_YDS_ALLOWED":"3","TD_ALLOWED":"0","YPR_ALLOWED":"3.0","FIRSTD_ALLOWED":"0","FORCED_INCOMP":"0","RTG_ALLOWED":"79.2","ALIGN_DL":"6","ALIGN_IDL":"0","ALIGN_EDGE":"6","ALIGN_BOX":"15","ALIGN_ILB":"10","ALIGN_OLB":"6","ALIGN_SS":"5","ALIGN_FS":"8","ALIGN_SCB":"13","ALIGN_CB":"0","PASS_SNAPS":"23","PRSH_USAGE_PCT":"4.3%","COV_USAGE_PCT":"95.7%","ZONE_PCT":"81.8%","MAN_PCT":"18.2%","MAN_SNAPS":"4","PRESS_COV_PCT":"9.1%","TECH_0":"0","TECH_1":"0","TECH_2":"0","TECH_2I":"0","TECH_3":"0","TECH_4":"0","TECH_4I":"0","TECH_5":"0","TECH_6":"0","TECH_6I":"0","TECH_7":"1","TECH_9":"0"},{"Name":"Vic Sutton","#":"34","POS":"S","Season":"2025","DEF":"6","RUND":"6","PRSH":"0","COV":"","DEF_GRD":"60.8","RUND_GRD":"60.2","PRSH_GRD":"","COV_GRD":"","TKL":"0","AST":"0","FIRST_TACKLES":"0","MT":"0","STOP":"0","SK":"0","HT":"0","HU":"0","TPR":"0","PBU":"0","INT":"0","FF":"0","FR":"0","TFL_NG":"0","PR_WIN_PCT":"","PRESSURE_PCT":"","CTGT":"0","REC_ALLOWED":"","COMP_PCT_ALLOWED":"","PASS_YDS_ALLOWED":"","TD_ALLOWED":"","YPR_ALLOWED":"","FIRSTD_ALLOWED":"","FORCED_INCOMP":"","RTG_ALLOWED":"","ALIGN_DL":"0","ALIGN_IDL":"0","ALIGN_EDGE":"0","ALIGN_BOX":"2","ALIGN_ILB":"0","ALIGN_OLB":"0","ALIGN_SS":"2","ALIGN_FS":"2","ALIGN_SCB":"2","ALIGN_CB":"0","PASS_SNAPS":"0","PRSH_USAGE_PCT":"0","COV_USAGE_PCT":"0","ZONE_PCT":"","MAN_PCT":"","MAN_SNAPS":"","PRESS_COV_PCT":"","TECH_0":"","TECH_1":"","TECH_2":"","TECH_2I":"","TECH_3":"","TECH_4":"","TECH_4I":"","TECH_5":"","TECH_6":"","TECH_6I":"","TECH_7":"","TECH_9":""}];
-const QB_DEF_ROSTER_URL='https://hzrosmevuejjlxigdxmg.supabase.co/storage/v1/object/public/Special%20Teams/Current/roster.json';
+const QB_DEF_ROSTER_URL=SUPABASE_URL+'/storage/v1/object/public/Special%20Teams/Current/roster.json';
 let qbDefRoster=[],qbDefGroup='ALL',qbDefLoaded=false;
 function defCleanName(v){return String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 function defNormPos(v){const x=String(v||'').toUpperCase().replace(/\s+/g,'');if(['DE','DT','DL','NT','DI','EDGE','ED','END','TACKLE','DL/DE','DE/DL'].includes(x))return'DL';if(['LB','ILB','OLB','MLB','WLB','SLB','MIKE','WILL','SAM','LB/EDGE','EDGE/LB'].includes(x))return'LB';if(['CB','DB','S','SS','FS','NB','NICKEL','STAR','SAF','SAFETY','CB/DB','DB/CB'].includes(x))return'DB';return x||'OTHER'}
@@ -1808,7 +1824,7 @@ document.addEventListener('click',e=>{const p=e.target.closest('[data-def-player
 
 let questions=[];
 let coachImg=null, coachFile=null, coachMarks=[];
-let editingQuestionId=null, editingOriginalImagePath=null;
+let editingQuestionId=null, editingOriginalImagePath=null, editingOriginalImageUrl='';
 const PLAY_CALL_SECONDS=3.0;
 const LOOK_SECONDS=3.0;
 const FULL_CREDIT_SECONDS=1.5;
@@ -1819,6 +1835,8 @@ const TOTAL_TIMED_SECONDS=PLAY_CALL_SECONDS+LOOK_SECONDS+ANSWER_SECONDS;
 let game={name:'',items:[],index:0,score:0,both:0,partial:0,streak:0,bestStreak:0,times:[],picks:[],startedAt:0,done:false,timerId:null,lastPoints:0,lastResult:'',lastTime:6};
 
 function storagePublicUrl(path){
+  if(!path)return '';
+  if(/^https?:\/\//.test(path))return path;
   return sb.storage.from(QB_IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 function readQuestionMeta(title){
@@ -1830,61 +1848,75 @@ function completeQuestion(q){return q.targets.length===expectedTargetCount(q)}
 function playableQuestion(q){return completeQuestion(q)&&q.status==='published'&&q.libraryStatus==='live'}
 function sectionMatches(q,section){return section==='read'?q.readType!=='conflict':q.readType==='conflict'}
 function rowToQuestion(r){
-  const meta=readQuestionMeta(r.title);
+  const d=r.detail||{};
+  const meta=d.meta||readQuestionMeta(d.title||r.title);
+  const readType=d.type||d.readType||meta?.type||'conflict';
+  const targets=d.targets||meta?.targets||[
+    {x:+r.defender_1_x,y:+r.defender_1_y,radius:+(r.defender_1_radius||.065)},
+    {x:+r.defender_2_x,y:+r.defender_2_y,radius:+(r.defender_2_radius||.065)}
+  ];
+  const imagePath=d.imagePath||r.image_path||null;
   return {
     id:r.id,
-    name:meta?.name||r.title||'Question',
-    readType:meta?.type||'conflict',targetCount:meta?.targetCount||(meta?.type==='defender'?1:meta?.type==='progression'?Math.max(2,meta.targets.length):2),heading:meta?.heading||'',direction:meta?.direction==='left'?'left':'right',
-    image:storagePublicUrl(r.image_path),
-    imagePath:r.image_path,
-    targets:meta?.targets||[
-      {x:+r.defender_1_x,y:+r.defender_1_y,radius:+(r.defender_1_radius||.065)},
-      {x:+r.defender_2_x,y:+r.defender_2_y,radius:+(r.defender_2_radius||.065)}
-    ],
-    opponent:r.opponent||'',
-    availability:r.availability||'practice',
-    status:r.status||'draft',
+    organizationId:r.organization_id,
+    name:d.name||meta?.name||r.title||'Question',
+    readType,targetCount:d.targetCount||meta?.targetCount||(readType==='defender'?1:readType==='progression'?Math.max(2,targets.length):2),heading:d.heading||meta?.heading||'',direction:(d.direction||meta?.direction)==='left'?'left':'right',
+    image:storagePublicUrl(r.image_url||imagePath),
+    imagePath,
+    targets,
+    opponent:r.opponent||d.opponent||'',
+    availability:d.availability||r.availability||'practice',
+    status:d.status||r.status||'draft',
     libraryStatus:r.library_status||'live',
     createdAt:r.created_at
   };
 }
 async function refreshAuth(){
   try{
-    const {data:{session}}=await sb.auth.getSession();
-    currentUser=session?.user||null;
-    syncCoachUsage();if(currentUser&&!$('coachView').classList.contains('hidden'))loadCoachUsage();
+    await loadAccountContext();
+    syncCoachUsage();syncPlayerAccounts();
     $('connectionDot')?.classList.toggle('on',!!currentUser);
-    $('connectionText').textContent=currentUser?'Supabase connected':'Supabase connected · sign in to build';
-    $('authIdentity').textContent=currentUser?currentUser.email:'Not signed in';
+    $('connectionText').textContent=currentUser?'Supabase connected':'Supabase connected · sign in to play or build';
+    $('authIdentity').textContent=currentUser?`${currentUser.email||currentDisplayName()}${currentRole?' · '+currentRole:''}`:'Not signed in';
     $('signInBtn').classList.toggle('hidden',!!currentUser);
     $('signOutBtn').classList.toggle('hidden',!currentUser);
-    resumeStaffSelection();
-    renderPlayerAccess();
-
-    // Published questions must load for QBs even when they are not signed in.
-    // RLS decides which rows an anonymous device may read.
+    renderPlayerAccess();renderProfiles();
+    if(currentPlayerIdentity?.enabled===false){
+      openDeactivatedAccount();
+      try{await sb.auth.signOut()}catch(e){}
+      clearAccountContext();
+      openDeactivatedAccount();
+      renderQuestionList();updateBankCount();
+      return;
+    }
+    if(currentPlayerIdentity?.must_change_password){
+      openRequiredPasswordChange(sessionQB(),pendingAccountMode||'practice');
+      await loadQuestionsFromSupabase();
+      return;
+    }
+    if(currentUser&&isStaffRole(currentRole)&&!currentPlayerIdentity)show('coachView');
+    const qb=sessionQB()||staffProfile();
+    if(qb){
+      selectedPracticeQB=qb.id;selectedJoinQB=qb.id;
+      $('playerName').value=qb.name;$('joinName').value=qb.name;
+      completeProfileSelection(qb,pendingAccountMode||'practice');
+    }
     await loadQuestionsFromSupabase();
+    await loadProfileStatsFromSupabase();
+    await loadCloudBoard();
+    if(currentUser&&isStaffRole(currentRole)&&!$('coachView').classList.contains('hidden')){loadCoachUsage();loadPlayerAccounts()}
   }catch(err){
     $('connectionText').textContent='Supabase connection error';
     $('authMessage').textContent=err.message||String(err);
   }
 }
-$('signInBtn').onclick=async()=>{
-  const email=$('coachEmail').value.trim(),password=$('coachPassword').value;
-  $('authMessage').textContent='Signing in…';
-  const {data,error}=await sb.auth.signInWithPassword({email,password});
-  if(error){$('authMessage').textContent=error.message;return}
-  currentUser=data.user;
-  $('coachPassword').value='';
-  $('authMessage').textContent='Signed in.';
-  await refreshAuth();
-};
-$('signOutBtn').onclick=async()=>{await sb.auth.signOut();currentUser=null;clearCoachUsage();questions=[];
+$('signInBtn').onclick=()=>openAccountLogin('practice');
+$('signOutBtn').onclick=()=>signOutAccount();
 $('defPlayerSearch').addEventListener('input',renderDefensePlayers);
 document.querySelectorAll('[data-def-group]').forEach(b=>b.onclick=()=>{qbDefGroup=b.dataset.defGroup;document.querySelectorAll('[data-def-group]').forEach(x=>x.classList.toggle('active',x===b));renderDefensePlayers()});
 $('defProfileOverlay').addEventListener('click',closeDefenseProfile);
 renderDefenseDepth();
-
+renderQuestionList();updateBankCount();
 
 function showDefenseDepth(){
   const depth=$('defDepthPanel'),players=$('defPlayersPanel');
@@ -1918,7 +1950,6 @@ document.addEventListener('click',async e=>{
   }
 });
 
-renderQuestionList();updateBankCount();await refreshAuth()};
 
 function recoveryRedirectUrl(){
   if(location.protocol==='http:'||location.protocol==='https:'){
@@ -1926,20 +1957,6 @@ function recoveryRedirectUrl(){
   }
   return null;
 }
-$('forgotPasswordBtn').onclick=async()=>{
-  const email=$('coachEmail').value.trim();
-  if(!email){$('authMessage').textContent='Enter your coach email first, then click Forgot password.';return}
-  const redirectTo=recoveryRedirectUrl();
-  if(!redirectTo){
-    $('authMessage').textContent='Password recovery must be used from the hosted Vercel version of this app, not a local file.';
-    return;
-  }
-  $('authMessage').textContent='Sending password recovery email…';
-  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
-  if(error){$('authMessage').textContent=error.message;return}
-  $('authMessage').textContent='Recovery email sent. Open the newest email and use its reset link.';
-};
-
 async function enterRecoveryMode(){
   show('recoveryView');
   $('newPassword').value='';
@@ -1965,26 +1982,25 @@ $('cancelRecoveryBtn').onclick=()=>{history.replaceState({},document.title,locat
 
 async function loadQuestionsFromSupabase(){
   const dot=$('practiceCloudDot'), txt=$('practiceCloudText');
-  if(txt) txt.textContent='Loading ULM question bank…';
-
-  // Signed-in coaches can request the full bank.
-  // Anonymous QB devices request only published questions.
-  let query=sb.from('qb_questions').select('*').order('created_at',{ascending:false});
-  if(!currentUser) query=query.eq('status','published').eq('library_status','live');
-
-  const {data,error}=await query;
+  if(!currentUser||!currentOrganizationId){
+    questions=[];
+    renderQuestionList();updateBankCount();
+    if(dot){dot.classList.remove('good');dot.classList.add('bad')}
+    if(txt)txt.textContent='Sign in to load your program question bank.';
+    return;
+  }
+  if(txt)txt.textContent='Loading question bank…';
+  const {data,error}=await sb.from('qb_questions').select('*').eq('organization_id',currentOrganizationId).order('created_at',{ascending:false});
   if(error){
     questions=[];
     renderQuestionList();updateBankCount();
     if(dot){dot.classList.remove('good');dot.classList.add('bad')}
-    if(txt) txt.textContent='Question bank unavailable';
-    if($('saveMessage')) $('saveMessage').textContent='Could not load question bank: '+error.message;
+    if(txt)txt.textContent='Question bank unavailable';
+    if($('saveMessage'))$('saveMessage').textContent='Could not load question bank: '+error.message;
     return;
   }
-
   questions=(data||[]).map(rowToQuestion);
   renderQuestionList();updateBankCount();
-
   refreshLibraryControls();
   const livePractice=questions.filter(q=>sectionMatches(q,$('practiceSection').value)&&playableQuestion(q)&&(q.availability==='practice'||q.availability==='both')).length;
   const liveOpponents=[...new Set(questions.filter(q=>q.libraryStatus==='live'&&q.opponent).map(q=>q.opponent))];
@@ -1992,9 +2008,7 @@ async function loadQuestionsFromSupabase(){
   if($('practiceLiveOpponent'))$('practiceLiveOpponent').textContent=liveName;
   if($('liveOpponentBadge'))$('liveOpponentBadge').textContent='LIVE: '+liveName;
   if(dot){dot.classList.remove('bad');dot.classList.add('good')}
-  if(txt) txt.textContent=livePractice===1
-    ? '1 LIVE practice question ready'
-    : `${livePractice} LIVE practice questions ready`;
+  if(txt)txt.textContent=livePractice===1?'1 LIVE practice question ready':`${livePractice} LIVE practice questions ready`;
 }
 function saveQuestions(){ renderQuestionList();updateBankCount(); }
 function updateBankCount(){
@@ -2092,7 +2106,7 @@ function renderDefenderFeedback(w,picks,targets){
 
 
 function resetQuestionEditor(){
-  editingQuestionId=null;editingOriginalImagePath=null;
+  editingQuestionId=null;editingOriginalImagePath=null;editingOriginalImageUrl='';
   $('qReadType').value='conflict';$('qReadHeading').value='';$('qDirection').value='right';updateReadEditor();
   $('qName').value='';$('qOpponent').value='';$('qAvailability').value='both';$('qStatus').value='published';$('qLibraryStatus').value='live';
   $('imageInput').value='';coachImg=null;coachFile=null;coachMarks=[];
@@ -2101,8 +2115,8 @@ function resetQuestionEditor(){
   renderCoachImage();
 }
 function editQuestion(q){
-  if(!currentUser){alert('Coach sign-in required.');return}
-  editingQuestionId=q.id;editingOriginalImagePath=q.imagePath;
+  if(!requireStaff())return
+  editingQuestionId=q.id;editingOriginalImagePath=q.imagePath;editingOriginalImageUrl=q.image||'';
   $('qName').value=q.name||'';$('qOpponent').value=q.opponent||'';$('qAvailability').value=q.availability||'both';$('qStatus').value=q.status||'published';$('qLibraryStatus').value=q.libraryStatus||'live';
   $('qDirection').value=q.direction||'right';$('qReadType').value=q.readType||'conflict';$('qReadCount').value=String(Math.max(2,q.targetCount||q.targets.length));$('qReadHeading').value=q.heading||'';updateReadEditor(false);
   coachImg=q.image;coachFile=null;coachMarks=q.targets.map(t=>({...t}));
@@ -2123,58 +2137,60 @@ function safeFileName(name){
   return base+ext;
 }
 $('saveQuestion').onclick=async()=>{
-  if(!currentUser){$('saveMessage').textContent='Sign in with your coach account before saving.';return}
+  if(!currentUser||!isStaffRole(currentRole)||!currentOrganizationId){$('saveMessage').textContent='Sign in with a staff account before saving.';return}
   if(!editingQuestionId&&!coachFile)return;
-
   const btn=$('saveQuestion');btn.disabled=true;btn.textContent=editingQuestionId?'Updating…':'Saving…';
   let newPath=null;
   try{
     let imagePath=editingOriginalImagePath;
-
-    // New question always uploads; editing only uploads if a replacement image was chosen.
     if(coachFile){
       $('saveMessage').textContent='Uploading screenshot…';
-      newPath=`questions/${new Date().getFullYear()}/${Date.now()}-${crypto.randomUUID?.()||Math.random().toString(36).slice(2)}-${safeFileName(coachFile.name)}`;
+      newPath=`${currentOrganizationId}/questions/${new Date().getFullYear()}/${Date.now()}-${crypto.randomUUID?.()||Math.random().toString(36).slice(2)}-${safeFileName(coachFile.name)}`;
       const up=await sb.storage.from(QB_IMAGE_BUCKET).upload(newPath,coachFile,{cacheControl:'3600',upsert:false});
       if(up.error)throw up.error;
       imagePath=newPath;
     }
-
     const first=coachMarks[0]||{x:0,y:0,radius:.065},second=coachMarks[1]||first;
     const readsComplete=coachMarks.length===coachTargetCount();
-    const payload={
-      title:'QBREAD1:'+JSON.stringify({name:$('qName').value.trim()||`Question ${questions.length+1}`,type:$('qReadType').value,heading:$('qReadHeading').value.trim(),direction:$('qDirection').value,targetCount:coachTargetCount(),targets:coachMarks}),
-      opponent:$('qOpponent').value.trim()||null,
-      image_path:imagePath,
-      defender_1_x:first.x,defender_1_y:first.y,defender_1_radius:first.radius||.065,
-      defender_2_x:second.x,defender_2_y:second.y,defender_2_radius:second.radius||.065,
+    const detail={
+      name:$('qName').value.trim()||`Question ${questions.length+1}`,
+      type:$('qReadType').value,
+      heading:$('qReadHeading').value.trim(),
+      direction:$('qDirection').value,
+      targetCount:coachTargetCount(),
+      targets:coachMarks,
       availability:$('qAvailability').value,
       status:readsComplete?$('qStatus').value:'draft',
-      library_status:$('qLibraryStatus').value
+      imagePath,
+      defender_1_x:first.x,defender_1_y:first.y,defender_1_radius:first.radius||.065,
+      defender_2_x:second.x,defender_2_y:second.y,defender_2_radius:second.radius||.065
     };
-
+    const payload={
+      organization_id:currentOrganizationId,
+      opponent:$('qOpponent').value.trim()||'',
+      image_url:imagePath?storagePublicUrl(imagePath):editingOriginalImageUrl,
+      library_status:$('qLibraryStatus').value,
+      detail
+    };
     if(editingQuestionId){
       $('saveMessage').textContent='Updating play and reads…';
-      const upd=await sb.from('qb_questions').update(payload).eq('id',editingQuestionId).select().single();
+      const upd=await sb.from('qb_questions').update(payload).eq('organization_id',currentOrganizationId).eq('id',editingQuestionId).select().single();
       if(upd.error)throw upd.error;
       if(newPath&&editingOriginalImagePath&&newPath!==editingOriginalImagePath){
         const rm=await sb.storage.from(QB_IMAGE_BUCKET).remove([editingOriginalImagePath]);
         if(rm.error)console.warn('Old image cleanup failed:',rm.error);
       }
-      $('saveMessage').textContent=readsComplete?'✓ Play updated everywhere.':'✓ Draft saved. Awaiting reads from Taylor.';
+      $('saveMessage').textContent=readsComplete?'✓ Play updated everywhere.':'✓ Draft saved. Awaiting reads.';
     }else{
       $('saveMessage').textContent='Saving play and reads…';
       const ins=await sb.from('qb_questions').insert(payload).select().single();
       if(ins.error)throw ins.error;
-      $('saveMessage').textContent=readsComplete?'✓ Question saved to Supabase.':'✓ Draft saved. Awaiting reads from Taylor.';
+      $('saveMessage').textContent=readsComplete?'✓ Question saved.':'✓ Draft saved. Awaiting reads.';
     }
-
     resetQuestionEditor();
     await loadQuestionsFromSupabase();
   }catch(err){
-    if(newPath){
-      try{await sb.storage.from(QB_IMAGE_BUCKET).remove([newPath])}catch(e){}
-    }
+    if(newPath){try{await sb.storage.from(QB_IMAGE_BUCKET).remove([newPath])}catch(e){}}
     $('saveMessage').textContent=(editingQuestionId?'Update failed: ':'Save failed: ')+(err.message||String(err));
   }finally{
     btn.textContent=editingQuestionId?'Update Question':'Save Question to Supabase';
@@ -2182,19 +2198,19 @@ $('saveQuestion').onclick=async()=>{
   }
 };
 async function deleteQuestion(q){
-  if(!currentUser){alert('Coach sign-in required.');return}
+  if(!requireStaff())return
   if(String(editingQuestionId)===String(q.id))resetQuestionEditor();
   if(!confirm(`Delete "${q.name}" permanently?`))return;
   $('saveMessage').textContent=`Deleting ${q.name}…`;
 
-  const {data,error}=await sb.from('qb_questions').delete().eq('id',q.id).select('id');
+  const {data,error}=await sb.from('qb_questions').delete().eq('organization_id',currentOrganizationId).eq('id',q.id).select('id');
   if(error){
     $('saveMessage').textContent='Delete failed: '+error.message;
     alert('Delete failed: '+error.message);
     return;
   }
   if(!data || !data.length){
-    const msg='Supabase did not delete the play. Run UPGRADE_AND_RESET.sql to enable authenticated deletion.';
+    const msg='Supabase did not delete the play. Check your staff role and program access.';
     $('saveMessage').textContent=msg;
     alert(msg);
     return;
@@ -2245,20 +2261,20 @@ function renderQuestionList(){
   })
 }
 async function setQuestionLibrary(q,state){
-  if(!currentUser){alert('Coach sign-in required.');return}
-  const {error}=await sb.from('qb_questions').update({library_status:state}).eq('id',q.id);
+  if(!requireStaff())return
+  const {error}=await sb.from('qb_questions').update({library_status:state}).eq('organization_id',currentOrganizationId).eq('id',q.id);
   if(error){alert('Could not move play: '+error.message);return}
   await loadQuestionsFromSupabase();
   $('saveMessage').textContent=`✓ ${q.name} moved to ${state.toUpperCase()}.`;
 }
 async function makeOpponentLive(opponent){
-  if(!currentUser){alert('Coach sign-in required.');return}
+  if(!requireStaff())return
   if(!opponent){alert('This play does not have an opponent/team name. Edit it first.');return}
   if(!confirm(`Make ${opponent} the LIVE opponent? All other plays will move to STORED.`))return;
   $('saveMessage').textContent=`Activating ${opponent}…`;
-  const store=await sb.from('qb_questions').update({library_status:'stored'}).eq('library_status','live');
+  const store=await sb.from('qb_questions').update({library_status:'stored'}).eq('organization_id',currentOrganizationId).eq('library_status','live');
   if(store.error){alert('Could not store current live plays: '+store.error.message);return}
-  const live=await sb.from('qb_questions').update({library_status:'live'}).eq('opponent',opponent);
+  const live=await sb.from('qb_questions').update({library_status:'live'}).eq('organization_id',currentOrganizationId).eq('opponent',opponent);
   if(live.error){alert('Could not activate opponent: '+live.error.message);return}
   await loadQuestionsFromSupabase();
   $('bankOpponentFilter').value=opponent;
@@ -2273,9 +2289,9 @@ $('makeOpponentLive').onclick=()=>{
   makeOpponentLive(opponent);
 };
 $('storeAllPlays').onclick=async()=>{
-  if(!currentUser){alert('Coach sign-in required.');return}
+  if(!requireStaff())return
   if(!confirm('Move every play to STORED? Practice and Host Game will have no live questions until you activate an opponent.'))return;
-  const {error}=await sb.from('qb_questions').update({library_status:'stored'}).neq('library_status','stored');
+  const {error}=await sb.from('qb_questions').update({library_status:'stored'}).eq('organization_id',currentOrganizationId).neq('library_status','stored');
   if(error){alert('Could not store plays: '+error.message);return}
   await loadQuestionsFromSupabase();
   $('saveMessage').textContent='✓ All plays are STORED.';
@@ -2283,13 +2299,13 @@ $('storeAllPlays').onclick=async()=>{
 
 function escapeHtml(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 $('clearBank').onclick=async()=>{
-  if(!currentUser){alert('Coach sign-in required.');return}
-  if(!confirm('Delete ALL QB conflict questions from Supabase? This cannot be undone.'))return;
+  if(!requireStaff())return
+  if(!confirm('Delete ALL QB questions for this program? This cannot be undone.'))return;
   const paths=questions.map(q=>q.imagePath).filter(Boolean);
-  const {data,error}=await sb.from('qb_questions').delete().not('id','is',null).select('id');
+  const {data,error}=await sb.from('qb_questions').delete().eq('organization_id',currentOrganizationId).not('id','is',null).select('id');
   if(error){alert('Delete failed: '+error.message);return}
   if(!data || !data.length){
-    alert('No rows were deleted. Run UPGRADE_AND_RESET.sql to enable authenticated question deletion.');
+    alert('No rows were deleted. Check your staff role and program access.');
     return;
   }
   if(paths.length){
@@ -2304,33 +2320,218 @@ $('clearBank').onclick=async()=>{
 
 let coachUsageRequest=0,coachUsageData=null;
 function clearCoachUsage(){coachUsageRequest++;coachUsageData=null;$('coachUsagePanel').classList.add('hidden');$('coachUsageRows').replaceChildren();$('coachUsageSummary').textContent='';$('coachUsageStatus').textContent='Coach sign-in required.'}
-function syncCoachUsage(){if(!currentUser){clearCoachUsage();return}$('coachUsagePanel').classList.remove('hidden')}
-function renderCoachUsage(){if(!currentUser||!coachUsageData)return;const includeStaff=$('coachUsageStaff').checked;const roster=QB_PROFILES.filter(p=>includeStaff||!p.demo);const rows=new Map(coachUsageData.rows.map(r=>[r.profileId,r]));$('coachUsageRows').replaceChildren();let attempts=0,perfect=0,active=0;for(const p of roster){const r=rows.get(p.id)||{attempts:0,perfect:0,practice:0,live:0,daysPractised:0,accuracy:null,averageResponse:null,lastActive:null};attempts+=r.attempts;perfect+=r.perfect;if(r.attempts)active++;const last=r.lastActive?new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(r.lastActive)):'No attempts';const tr=document.createElement('tr');for(const value of [p.name+(p.demo?' (Staff)':''),last,r.attempts,r.practice,r.live,r.daysPractised,r.accuracy==null?'—':Math.round(r.accuracy*100)+'%',r.averageResponse==null?'—':r.averageResponse.toFixed(2)+'s']){const td=document.createElement('td');td.textContent=value;tr.appendChild(td)}$('coachUsageRows').appendChild(tr)}$('coachUsageSummary').textContent=`${active}/${roster.length} active · ${attempts} attempts · ${attempts?Math.round(perfect/attempts*100)+'%':'—'} fully correct`;}
-async function loadCoachUsage(){syncCoachUsage();if(!currentUser)return;const request=++coachUsageRequest;$('coachUsageStatus').textContent='Loading usage…';$('coachUsageRows').replaceChildren();$('coachUsageSummary').textContent='';coachUsageData=null;try{const {data:{session}}=await sb.auth.getSession();if(!session?.access_token)throw new Error('Coach sign-in required.');if(request!==coachUsageRequest||!currentUser)return;const response=await fetch('/api/coach-usage?range='+encodeURIComponent($('coachUsageRange').value),{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Usage unavailable');if(request!==coachUsageRequest||!currentUser)return;coachUsageData=data;renderCoachUsage();$('coachUsageStatus').textContent=`${data.period} · Updated ${new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'}).format(new Date(data.updatedAt))} Central`;}catch(e){if(request===coachUsageRequest&&currentUser)$('coachUsageStatus').textContent=e.message||'Usage unavailable. Try Refresh.'}}
+function syncCoachUsage(){if(!currentUser||!isStaffRole(currentRole)){clearCoachUsage();return}$('coachUsagePanel').classList.remove('hidden')}
+function renderCoachUsage(){
+  if(!currentUser||!coachUsageData)return;
+  const includeStaff=$('coachUsageStaff').checked;
+  const rows=(coachUsageData.rows||[]).filter(r=>includeStaff||r.isPlayerIdentity!==false);
+  $('coachUsageRows').replaceChildren();
+  let attempts=0,perfect=0,active=0;
+  for(const r of rows){
+    attempts+=r.attempts||0;perfect+=r.perfect||0;if(r.attempts)active++;
+    const last=r.lastActive?new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(r.lastActive)):'—';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><strong>${escapeHtml(r.displayName||r.name||'Player')}</strong>${r.username?`<div class="fine">${escapeHtml(r.username)}</div>`:''}</td><td>${escapeHtml(last)}</td><td>${r.attempts||0}</td><td>${r.practice||0}</td><td>${r.live||0}</td><td>${r.daysPracticed??r.daysPractised??0}</td><td>${r.attempts?Math.round((r.accuracy??(r.perfect/r.attempts))*100)+'%':'—'}</td><td>${r.averageResponse==null?'—':Number(r.averageResponse).toFixed(2)+'s'}</td>`;
+    $('coachUsageRows').appendChild(tr);
+  }
+  $('coachUsageSummary').textContent=`${active} active · ${attempts} attempts · ${perfect} fully correct`;
+  $('coachUsageStatus').textContent=coachUsageData.period||'Usage loaded.';
+}
+async function loadCoachUsage(){
+  syncCoachUsage();
+  if(!currentUser||!isStaffRole(currentRole)||!currentOrganizationId)return;
+  const request=++coachUsageRequest;
+  $('coachUsageStatus').textContent='Loading usage…';$('coachUsageRows').replaceChildren();$('coachUsageSummary').textContent='';coachUsageData=null;
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session?.access_token)throw new Error('Coach sign-in required.');
+    if(request!==coachUsageRequest||!currentUser)return;
+    const response=await fetch('/api/coach-usage?range='+encodeURIComponent($('coachUsageRange').value)+'&organization_id='+encodeURIComponent(currentOrganizationId),{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Usage unavailable');
+    if(request!==coachUsageRequest)return;
+    coachUsageData=data;
+    renderCoachUsage();
+  }catch(err){
+    if(request===coachUsageRequest)$('coachUsageStatus').textContent=err.message||String(err);
+  }
+}
 $('coachUsageRefresh').onclick=loadCoachUsage;$('coachUsageRange').onchange=loadCoachUsage;$('coachUsageStaff').onchange=renderCoachUsage;
 
 $('resetAllScores').onclick=async()=>{
-  if(!currentUser){alert('Coach sign-in required.');return}
-  if(!confirm('RESET ALL QB AND STAFF SCORES TO ZERO? This permanently deletes all saved practice and live results. Questions are not affected.'))return;
-  if(!confirm('Final confirmation: zero every score now?'))return;
-
-  $('saveMessage').textContent='Resetting all scores…';
-  const {data,error}=await sb.from('qb_conflict_results').delete().not('id','is',null).select('id');
+  if(!requireStaff())return;
+  if(!confirm('RESET ALL SCORES FOR THIS PROGRAM TO ZERO? This permanently deletes saved practice and live results for this program. Questions are not affected.'))return;
+  if(!confirm('Final confirmation: zero every score for this program now?'))return;
+  $('saveMessage').textContent='Resetting program scores…';
+  const {data,error}=await sb.from('qb_results').delete().eq('organization_id',currentOrganizationId).not('id','is',null).select('id');
   if(error){
-    const msg='Score reset failed: '+error.message+' Run UPGRADE_AND_RESET.sql first.';
+    const msg='Score reset failed: '+error.message;
     $('saveMessage').textContent=msg;alert(msg);return;
   }
-
-  cloudProfileStats={};
-  cloudBoardCache=[];
+  cloudProfileStats={};cloudBoardCache=[];
   try{localStorage.removeItem(STORE_L);localStorage.removeItem(STORE_P)}catch(e){}
-  renderProfiles();
-  renderBoard($('scoreboard'));
-  renderBoard($('finalBoard'));
-  $('saveMessage').textContent=`✓ Scores reset. ${data?.length||0} cloud result rows deleted.`;
-  alert('All QB and staff scores are now zero.');
-  if(currentUser)loadCoachUsage();
+  renderProfiles();renderBoard($('scoreboard'));renderBoard($('finalBoard'));
+  $('saveMessage').textContent=`✓ Scores reset. ${data?.length||0} result rows deleted for this program.`;
+  alert('All scores for this program are now zero.');
+  loadCoachUsage();
 };
+
+let playerAccountRows=[];
+let playerAccountTempPasswords={};
+function accountAppLabel(app){return app==='ol'?'OL ID':'QB ID'}
+function signInLink(){return location.origin+location.pathname}
+function loginMessage({displayName,username,tempPassword,app}){
+  const lines=[`${accountAppLabel(app)} sign-in`,`Username: ${username}`];
+  if(tempPassword)lines.push(`Temporary password: ${tempPassword}`);
+  lines.push(`Sign in: ${signInLink()}`);
+  if(tempPassword)lines.push('You will set your own password at first sign-in.');
+  return lines.join('\n');
+}
+async function copyText(text){
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return}
+  const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+}
+function shareButtons({displayName,username,tempPassword,app,contactEmail,contactPhone}){
+  const msg=loginMessage({displayName,username,tempPassword,app});
+  const subject=encodeURIComponent(`${accountAppLabel(app)} sign-in`);
+  const body=encodeURIComponent(msg);
+  const email=contactEmail?`<a class="btn smallBtn" href="mailto:${encodeURIComponent(contactEmail)}?subject=${subject}&body=${body}">Email</a>`:'<button class="btn smallBtn" type="button" disabled title="No contact email on file">Email</button>';
+  const phone=String(contactPhone||'').replace(/[^\d+]/g,'');
+  const text=phone?`<a class="btn smallBtn" href="sms:${phone}?&body=${body}">Text</a>`:'<button class="btn smallBtn" type="button" disabled title="No contact phone on file">Text</button>';
+  return `<span class="shareActions"><button class="btn smallBtn" type="button" data-copy-login="${escapeHtml(username)}">Copy</button>${email}${text}</span>`;
+}
+function syncPlayerAccounts(){
+  const panel=$('playerAccountsPanel');if(!panel)return;
+  if(!currentUser||!isStaffRole(currentRole)){panel.classList.add('hidden');return}
+  panel.classList.remove('hidden');
+  const orgSelect=$('playerAccountsOrg');
+  const staffMemberships=currentMemberships.filter(m=>isStaffRole(m.role));
+  orgSelect.innerHTML=staffMemberships.map(m=>{const org=currentOrganizations.find(o=>o.id===m.organization_id);return `<option value="${m.organization_id}">${escapeHtml(org?.name||m.organization_id)} · ${escapeHtml(m.role)}</option>`}).join('');
+  if(currentOrganizationId)orgSelect.value=currentOrganizationId;
+  orgSelect.disabled=staffMemberships.length<2;
+  const canProvision=canProvisionAccounts();
+  $('playerProvisionControls').classList.toggle('hidden',!canProvision);
+  $('playerProvisionNote').textContent=canProvision?'':'Provisioning and deactivation require an owner or admin account. You can still reset passwords.';
+}
+async function callProvisionFunction(body){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session?.access_token)throw new Error('Staff sign-in required.');
+  const response=await fetch(SUPABASE_URL+'/functions/v1/provision-roster',{
+    method:'POST',
+    headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
+    body:JSON.stringify(body)
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||`Provisioning failed (${response.status}).`);
+  return data;
+}
+function parseRoster(text){
+  const roster=[];const errors=[];
+  const lines=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  lines.forEach((line,index)=>{
+    const parts=(line.includes('\t')?line.split('\t'):line.split(',')).map(x=>x.trim());
+    if(index===0&&(/^(name|display_name|player)$/i.test(parts[0]||'')||(/name/i.test(parts[0]||'')&&/jersey/i.test(parts[1]||''))))return;
+    const [display_name,jersey_number,position='',contact_email='',contact_phone='']=parts;
+    if(!display_name||!jersey_number){errors.push(`Line ${index+1}: name and jersey are required.`);return}
+    roster.push({display_name,jersey_number,position,contact_email,contact_phone});
+  });
+  return {roster,errors};
+}
+function renderCredentialsSheet(results,roster,app){
+  const el=$('credentialsSheet');
+  if(!results?.length){el.innerHTML='';return}
+  const rows=results.map((r,i)=>{
+    const contact=roster[i]||{};
+    if(r.temp_password)playerAccountTempPasswords[r.username]=r.temp_password;
+    const temp=r.temp_password?`<span class="tempPassword">${escapeHtml(r.temp_password)}</span>`:'—';
+    const status=r.status==='error'?`<span class="accountStatusPill bad">Error</span><div class="fine">${escapeHtml(r.error||'')}</div>`:r.status==='existing'?'<span class="accountStatusPill">Existing</span>':'<span class="accountStatusPill good">Created</span>';
+    return `<tr><td><strong>${escapeHtml(r.display_name||contact.display_name||'Player')}</strong><div class="fine">${escapeHtml(r.username||'')}</div></td><td>${temp}</td><td>${status}</td><td>${r.username?shareButtons({displayName:r.display_name,username:r.username,tempPassword:r.temp_password,app,contactEmail:contact.contact_email,contactPhone:contact.contact_phone}):''}</td></tr>`;
+  }).join('');
+  el.innerHTML=`<h3 style="margin-top:18px">Credentials Sheet</h3><div style="overflow-x:auto"><table class="coachUsageTable"><thead><tr><th>Player</th><th>Temporary password</th><th>Status</th><th>Send login</th></tr></thead><tbody>${rows}</tbody></table></div><p class="fine">Temporary passwords are shown once here. Players set their own password at first sign-in.</p>`;
+}
+async function provisionRoster(){
+  if(!canProvisionAccounts()){$('playerAccountsStatus').textContent='Provisioning requires an owner or admin account.';return}
+  const app=$('playerAccountsApp').value;
+  const {roster,errors}=parseRoster($('rosterPaste').value);
+  if(errors.length){$('playerAccountsStatus').textContent=errors.join(' ');return}
+  if(!roster.length){$('playerAccountsStatus').textContent='Paste at least one player: name, jersey, position, contact email, contact phone.';return}
+  const btn=$('provisionRosterBtn');btn.disabled=true;btn.textContent='Provisioning…';
+  $('playerAccountsStatus').textContent='Provisioning players…';
+  try{
+    const data=await callProvisionFunction({action:'provision',organization_id:currentOrganizationId,app,roster});
+    renderCredentialsSheet(data.results||[],roster,app);
+    $('playerAccountsStatus').textContent='Provisioning complete. Send each login with Copy, Email, or Text.';
+    await loadPlayerAccounts();
+    if(app==='qb')await loadPlayerProfiles();
+  }catch(err){
+    $('playerAccountsStatus').textContent=err.message||String(err);
+  }finally{
+    btn.disabled=false;btn.textContent='Provision Players';
+  }
+}
+async function loadPlayerAccounts(){
+  syncPlayerAccounts();
+  if(!currentUser||!isStaffRole(currentRole)||!currentOrganizationId)return;
+  const app=$('playerAccountsApp').value;
+  $('playerAccountsStatus').textContent='Loading players…';
+  const {data,error}=await sb.from('player_identities').select('*').eq('organization_id',currentOrganizationId).eq('app',app).order('display_name',{ascending:true});
+  if(error){$('playerAccountsStatus').textContent=error.message;return}
+  playerAccountRows=data||[];
+  renderPlayerAccounts();
+  $('playerAccountsStatus').textContent=playerAccountRows.length?`${playerAccountRows.length} ${accountAppLabel(app)} player account${playerAccountRows.length===1?'':'s'} loaded.`:'No player accounts yet for this app.';
+}
+function renderPlayerAccounts(){
+  const app=$('playerAccountsApp').value;
+  const el=$('playerAccountsList');
+  if(!playerAccountRows.length){el.innerHTML='<p class="muted">No player accounts yet.</p>';return}
+  const rows=playerAccountRows.map(r=>{
+    const temp=playerAccountTempPasswords[r.username]||null;
+    const status=r.enabled?'<span class="accountStatusPill good">Active</span>':'<span class="accountStatusPill bad">Disabled</span>';
+    const must=r.must_change_password?'<div class="fine">Password change required</div>':'';
+    const tempHtml=temp?`<div class="fine">Temporary password: <span class="tempPassword">${escapeHtml(temp)}</span></div>`:'';
+    const enabledBtn=canProvisionAccounts()?`<button class="btn smallBtn" type="button" data-account-enabled="${escapeHtml(r.username)}" data-enabled="${r.enabled?'false':'true'}">${r.enabled?'Deactivate':'Reactivate'}</button>`:'';
+    const resetBtn=canResetAccounts()?`<button class="btn smallBtn" type="button" data-account-reset="${escapeHtml(r.username)}">Reset</button>`:'';
+    return `<tr><td><strong>${escapeHtml(r.display_name)}</strong><div class="fine">${escapeHtml(r.username)} · #${escapeHtml(r.jersey_number||'')} ${escapeHtml(r.position||'')}</div>${tempHtml}</td><td>${status}${must}</td><td>${escapeHtml(r.contact_email||'')}${r.contact_phone?`<div class="fine">${escapeHtml(r.contact_phone)}</div>`:''}</td><td>${shareButtons({displayName:r.display_name,username:r.username,tempPassword:temp,app,contactEmail:r.contact_email,contactPhone:r.contact_phone})}</td><td><span class="shareActions">${resetBtn}${enabledBtn}</span></td></tr>`;
+  }).join('');
+  el.innerHTML=`<div style="overflow-x:auto"><table class="coachUsageTable"><thead><tr><th>Player</th><th>Status</th><th>Contact</th><th>Send login</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+async function resetPlayerAccount(username){
+  const app=$('playerAccountsApp').value;
+  try{
+    $('playerAccountsStatus').textContent=`Resetting ${username}…`;
+    const data=await callProvisionFunction({action:'reset',organization_id:currentOrganizationId,app,username});
+    playerAccountTempPasswords[username]=data.temp_password;
+    renderPlayerAccounts();
+    $('playerAccountsStatus').textContent=`New temporary password ready for ${username}. Send it with Copy, Email, or Text.`;
+  }catch(err){$('playerAccountsStatus').textContent=err.message||String(err)}
+}
+async function setPlayerEnabled(username,enabled){
+  const app=$('playerAccountsApp').value;
+  try{
+    $('playerAccountsStatus').textContent=`${enabled?'Reactivating':'Deactivating'} ${username}…`;
+    await callProvisionFunction({action:'set_enabled',organization_id:currentOrganizationId,app,username,enabled});
+    await loadPlayerAccounts();
+    if(app==='qb')await loadPlayerProfiles();
+  }catch(err){$('playerAccountsStatus').textContent=err.message||String(err)}
+}
+$('provisionRosterBtn').onclick=provisionRoster;
+$('playerAccountsRefresh').onclick=loadPlayerAccounts;
+$('playerAccountsApp').onchange=()=>{$('credentialsSheet').innerHTML='';loadPlayerAccounts()};
+$('playerAccountsOrg').onchange=async()=>{currentOrganizationId=$('playerAccountsOrg').value;currentRole=currentMemberships.find(m=>m.organization_id===currentOrganizationId)?.role||null;currentPlayerIdentity=null;await loadPlayerProfiles();await loadQuestionsFromSupabase();await loadProfileStatsFromSupabase();loadCoachUsage();loadPlayerAccounts()};
+document.addEventListener('click',async e=>{
+  const copyBtn=e.target.closest('[data-copy-login]');
+  if(copyBtn){
+    const username=copyBtn.dataset.copyLogin;
+    const row=playerAccountRows.find(r=>r.username===username);
+    const app=$('playerAccountsApp').value;
+    try{await copyText(loginMessage({displayName:row?.display_name,username,tempPassword:playerAccountTempPasswords[username]||null,app}));$('playerAccountsStatus').textContent=`Login copied for ${username}.`}catch(err){$('playerAccountsStatus').textContent='Copy failed. Select the login text manually.'}
+    return;
+  }
+  const resetBtn=e.target.closest('[data-account-reset]');
+  if(resetBtn){resetPlayerAccount(resetBtn.dataset.accountReset);return}
+  const enabledBtn=e.target.closest('[data-account-enabled]');
+  if(enabledBtn){setPlayerEnabled(enabledBtn.dataset.accountEnabled,enabledBtn.dataset.enabled==='true')}
+});
 
 $('exportBank').onclick=()=>{
   const b=new Blob([JSON.stringify({version:2,source:'supabase',questions},null,2)],{type:'application/json'});
@@ -2415,13 +2616,13 @@ function hideLookOverlay(id){$(id)?.classList.add('hidden')}
 
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 $('startGame').onclick=async()=>{
-  if(!selectedPracticeQB){alert('Select and sign in to your profile first.');return}
-  const selectedQB=QB_PROFILES.find(q=>q.id===selectedPracticeQB);
-  if(selectedQB&&!selectedQB.demo&&playerSession?.profileId!==selectedPracticeQB){alert('Sign in to this QB profile before starting practice.');return}
-  if(selectedQB&&!selectedQB.demo&&playerSession?.mustChange){openRequiredPinChange(selectedQB,'practice');return}
-  if(selectedQB?.demo&&!currentUser){selectStaffProfile(selectedQB,'practice');return}
+  if(!currentUser){openAccountLogin('practice');return}
+  const selectedQB=profileById(selectedPracticeQB);
+  if(!selectedQB||selectedQB.id!==currentUser.id){alert('Sign in to your account before starting practice.');openAccountLogin('practice');return}
+  if(selectedQB.enabled===false){openDeactivatedAccount();return}
+  if(selectedQB.mustChange){openRequiredPasswordChange(selectedQB,'practice');return}
   await confirmLandscapeBeforeFirstSnap();
-  const availableQuestions=questions.filter(q=>sectionMatches(q,$('practiceSection').value)&&playableQuestion(q)&&(q.availability==='practice'||q.availability==='both'));if(!availableQuestions.length){alert('No published practice questions are available yet.');show('coachView');return}const name=$('playerName').value.trim()||'QB';let n=$('snapCount').value==='all'?availableQuestions.length:+$('snapCount').value;const pool=$('randomizeOrder')?.checked?shuffle(availableQuestions):[...availableQuestions];game={name,items:pool.slice(0,Math.min(n,availableQuestions.length)),index:0,score:0,both:0,partial:0,streak:0,bestStreak:0,times:[],picks:[],startedAt:0,done:false,timerId:null,lastPoints:0,lastResult:'',lastTime:6};$('startScreen').classList.add('hidden');$('finalScreen').classList.add('hidden');$('scoreScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');await enterLandscapeGameMode();loadSnap()};
+  const availableQuestions=questions.filter(q=>sectionMatches(q,$('practiceSection').value)&&playableQuestion(q)&&(q.availability==='practice'||q.availability==='both'));if(!availableQuestions.length){alert('No published practice questions are available yet.');show('coachView');return}const name=$('playerName').value.trim()||'QB';let n=$('snapCount').value==='all'?availableQuestions.length:+$('snapCount').value;const pool=$('randomizeOrder')?.checked?shuffle(availableQuestions):[...availableQuestions];let sessionId=null;try{const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').insert({organization_id:currentOrganizationId,app:'qb',mode:'practice',room_code:null,host_user_id:currentUser.id,status:'open'}).select('id').single();if(sessionError)throw sessionError;sessionId=sessionRow.id}catch(e){console.warn('Practice session could not be created:',e)}game={name,sessionId,items:pool.slice(0,Math.min(n,availableQuestions.length)),index:0,score:0,both:0,partial:0,streak:0,bestStreak:0,times:[],picks:[],startedAt:0,done:false,timerId:null,lastPoints:0,lastResult:'',lastTime:6};$('startScreen').classList.add('hidden');$('finalScreen').classList.add('hidden');$('scoreScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');await enterLandscapeGameMode();loadSnap()};
 function loadSnap(){
   clearInterval(game.timerId);
   game.picks=[];game.done=false;game.phase='loading';game.answerStartedAt=0;
@@ -2554,33 +2755,28 @@ $('nextSnap').onclick=()=>{if(game.index>=game.items.length-1){finishGame();retu
 let cloudBoardCache=[];
 
 async function loadCloudBoard(){
+  if(!currentUser||!currentOrganizationId){cloudBoardCache=[];return cloudBoardCache}
   try{
     const {data,error}=await sb
-      .from('qb_conflict_results')
-      .select('qb_profile_id,points,response_time,played_at,mode')
+      .from('qb_results')
+      .select('player_user_id,player_display_name,points,response_time,played_at,mode')
+      .eq('organization_id',currentOrganizationId)
       .eq('mode','practice')
       .order('played_at',{ascending:false})
       .limit(500);
     if(error)throw error;
-
     const grouped={};
     for(const r of (data||[])){
-      const key=r.qb_profile_id;
+      const key=r.player_user_id;
       if(!key)continue;
-      const g=grouped[key]||(grouped[key]={profileId:key,score:0,snaps:0,totalTime:0});
+      const g=grouped[key]||(grouped[key]={profileId:key,name:r.player_display_name||profileById(key)?.name||'Player',score:0,snaps:0,totalTime:0});
       g.score+=Number(r.points)||0;
       g.snaps++;
       g.totalTime+=Number(r.response_time)||0;
+      if(r.player_display_name)g.name=r.player_display_name;
     }
     cloudBoardCache=Object.values(grouped)
-      .map(g=>{
-        const qb=QB_PROFILES.find(q=>q.id===g.profileId);
-        return {
-          name:qb?.name||g.profileId,
-          score:g.score,
-          avgTime:g.snaps?g.totalTime/g.snaps:6
-        };
-      })
+      .map(g=>({name:g.name,score:g.score,avgTime:g.snaps?g.totalTime/g.snaps:6}))
       .sort((a,b)=>b.score-a.score||a.avgTime-b.avgTime)
       .slice(0,20);
   }catch(err){
@@ -2607,7 +2803,7 @@ function renderBoard(el,includeCurrent=false){
   })
 }
 
-function finishGame(){const avg=game.times.reduce((a,b)=>a+b,0)/game.times.length;saveBoard({name:game.name,score:game.score,accuracy:game.both/game.items.length,partial:game.partial,avgTime:avg,date:new Date().toISOString()});$('scoreScreen').classList.add('hidden');$('finalScreen').classList.remove('hidden');$('finalPlayer').textContent=`${game.name} · ${game.items.length} snaps`;$('finalScore').textContent=game.score;$('finalAccuracy').textContent=Math.round(game.both/game.items.length*100)+'%';$('finalPartial').textContent=game.partial;$('finalAvg').textContent=avg.toFixed(2)+'s';$('finalBestStreak').textContent=game.bestStreak;renderBoard($('finalBoard'))}
+function finishGame(){if(game.sessionId){sb.from('game_sessions').update({status:'closed',ended_at:new Date().toISOString()}).eq('id',game.sessionId).eq('organization_id',currentOrganizationId).then(()=>{},()=>{})}const avg=game.times.reduce((a,b)=>a+b,0)/game.times.length;saveBoard({name:game.name,score:game.score,accuracy:game.both/game.items.length,partial:game.partial,avgTime:avg,date:new Date().toISOString()});$('scoreScreen').classList.add('hidden');$('finalScreen').classList.remove('hidden');$('finalPlayer').textContent=`${game.name} · ${game.items.length} snaps`;$('finalScore').textContent=game.score;$('finalAccuracy').textContent=Math.round(game.both/game.items.length*100)+'%';$('finalPartial').textContent=game.partial;$('finalAvg').textContent=avg.toFixed(2)+'s';$('finalBestStreak').textContent=game.bestStreak;renderBoard($('finalBoard'))}
 $('playAgain').onclick=async()=>{$('finalScreen').classList.add('hidden');$('startScreen').classList.remove('hidden');await exitLandscapeGameMode()};
 
 
@@ -2615,13 +2811,13 @@ $('playAgain').onclick=async()=>{$('finalScreen').classList.add('hidden');$('sta
 // Supabase Realtime live room
 let liveRealtimeChannel=null,liveRoom=null,livePlayer=null,liveRoundTimer=null,livePlayerTimer=null,livePlayerState=null;
 function liveCode(){return ($('hostCode').value.trim().toUpperCase()||('QB'+Math.floor(100+Math.random()*900))).replace(/[^A-Z0-9]/g,'').slice(0,6)}
-function liveTopic(code){return `qb-live-${String(code).toUpperCase()}`}
+function liveTopic(code,sessionId){return `qb-live-${currentOrganizationId||'org'}-${sessionId||String(code).toUpperCase()}-${String(code).toUpperCase()}`}
 async function cleanupLiveChannel(){if(liveRoundTimer)clearInterval(liveRoundTimer);if(livePlayerTimer)clearInterval(livePlayerTimer);liveRoundTimer=livePlayerTimer=null;if(liveRealtimeChannel){try{await liveRealtimeChannel.untrack()}catch(e){}try{await sb.removeChannel(liveRealtimeChannel)}catch(e){}}liveRealtimeChannel=null}
 function livePresencePlayers(){if(!liveRealtimeChannel)return[];const st=liveRealtimeChannel.presenceState(),out=[];Object.values(st||{}).forEach(a=>(a||[]).forEach(p=>{if(p.role==='player'&&p.profileId)out.push(p)}));const u=new Map();out.forEach(p=>u.set(p.profileId,p));return[...u.values()]}
 function renderHostLive(){if(!liveRoom)return;const pres=livePresencePlayers();pres.forEach(p=>{if(!liveRoom.players[p.profileId])liveRoom.players[p.profileId]={profileId:p.profileId,name:p.name||'QB',score:0,locked:false,last:null,online:true};else liveRoom.players[p.profileId].online=true});Object.values(liveRoom.players).forEach(p=>p.online=pres.some(x=>x.profileId===p.profileId));const ps=Object.values(liveRoom.players).sort((a,b)=>b.score-a.score);$('hostPlayers').innerHTML=ps.length?ps.map(p=>`<div class="livePlayerTile ${p.locked?'locked':''}">${p.locked?'<div class="lockTag">LOCKED</div>':''}<strong>${escapeHtml(p.name)}</strong><span>${p.online?'ONLINE':'OFFLINE'}${p.last?` · ${p.last.correct}/2 · ${p.last.time.toFixed(2)}s`:''}</span><div class="livePoints">${p.score||0} pts</div></div>`).join(''):'<p class="muted">No QBs joined yet.</p>';$('hostLiveBoard').innerHTML=ps.length?ps.map((p,i)=>`<div class="row"><div class="rank">${i+1}</div><div><strong>${escapeHtml(p.name)}</strong><div class="fine">${p.locked?'LOCKED':'READY'}</div></div><div class="pts">${p.score||0}</div></div>`).join(''):'<p class="muted">Scoreboard appears when players join.</p>'}
-async function hostBroadcast(event,payload={}){if(liveRealtimeChannel)await liveRealtimeChannel.send({type:'broadcast',event,payload:{room:liveRoom.code,...payload}})}
-function subscribeHostRoom(code){return new Promise((resolve,reject)=>{liveRealtimeChannel=sb.channel(liveTopic(code),{config:{broadcast:{self:false},presence:{key:'host'}}});liveRealtimeChannel.on('presence',{event:'sync'},renderHostLive).on('broadcast',{event:'player-ready'},({payload})=>{if(payload?.room!==liveRoom.code)return;if(!liveRoom.players[payload.profileId])liveRoom.players[payload.profileId]={profileId:payload.profileId,name:payload.name,score:0,locked:false,last:null,online:true};renderHostLive()}).on('broadcast',{event:'answer'},({payload})=>{if(!payload||payload.room!==liveRoom.code||!liveRoom.roundOpen||payload.roundToken!==liveRoom.roundToken)return;const p=liveRoom.players[payload.profileId]||(liveRoom.players[payload.profileId]={profileId:payload.profileId,name:payload.name,score:0,locked:false});if(p.locked)return;p.locked=true;p.last=payload;p.score=(p.score||0)+(payload.points||0);renderHostLive();const online=livePresencePlayers();if(online.length&&online.every(x=>liveRoom.players[x.profileId]?.locked))hostRevealRound()}).subscribe(async(status,err)=>{if(status==='SUBSCRIBED'){$('hostRealtimeDot').classList.add('good');$('hostRealtimeText').textContent='Live room connected';try{await liveRealtimeChannel.track({role:'host',room:code,online_at:new Date().toISOString()})}catch(e){}resolve()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){reject(err||new Error(status))}})})}
-$('createRoom').onclick=async()=>{const qs=questions.filter(q=>sectionMatches(q,$('hostSection').value)&&playableQuestion(q)&&(q.availability==='live'||q.availability==='both'));if(!qs.length){alert('No published Live or Both questions are available yet.');return}await cleanupLiveChannel();const code=liveCode(),n=Math.min(+$('hostSnaps').value,qs.length),bank=$('hostOrder').value==='random'?shuffle(qs):[...qs];liveRoom={code,items:bank.slice(0,n),index:-1,players:{},roundOpen:false,roundToken:null,revealed:false};$('hostCode').value=code;$('hostRoomCodeDisplay').textContent=code;$('hostSetupFields').classList.add('hidden');$('hostRoomPanel').classList.remove('hidden');await subscribeHostRoom(code);$('hostRoundStatus').textContent='Room open. Waiting for QBs to join.';renderHostLive()}
+async function hostBroadcast(event,payload={}){if(liveRealtimeChannel)await liveRealtimeChannel.send({type:'broadcast',event,payload:{room:liveRoom.code,organizationId:liveRoom.organizationId,sessionId:liveRoom.sessionId,...payload}})}
+function subscribeHostRoom(code,sessionId){return new Promise((resolve,reject)=>{liveRealtimeChannel=sb.channel(liveTopic(code,sessionId),{config:{broadcast:{self:false},presence:{key:'host'}}});liveRealtimeChannel.on('presence',{event:'sync'},renderHostLive).on('broadcast',{event:'player-ready'},({payload})=>{if(payload?.room!==liveRoom.code||payload.organizationId!==liveRoom.organizationId||payload.sessionId!==liveRoom.sessionId)return;if(!liveRoom.players[payload.profileId])liveRoom.players[payload.profileId]={profileId:payload.profileId,name:payload.name,score:0,locked:false,last:null,online:true};renderHostLive()}).on('broadcast',{event:'answer'},({payload})=>{if(!payload||payload.room!==liveRoom.code||payload.organizationId!==liveRoom.organizationId||payload.sessionId!==liveRoom.sessionId||!liveRoom.roundOpen||payload.roundToken!==liveRoom.roundToken)return;const p=liveRoom.players[payload.profileId]||(liveRoom.players[payload.profileId]={profileId:payload.profileId,name:payload.name,score:0,locked:false});if(p.locked)return;p.locked=true;p.last=payload;p.score=(p.score||0)+(payload.points||0);renderHostLive();const online=livePresencePlayers();if(online.length&&online.every(x=>liveRoom.players[x.profileId]?.locked))hostRevealRound()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'qb_results',filter:`session_id=eq.${sessionId}`},({new:row})=>{if(!row||row.organization_id!==liveRoom.organizationId||row.room_code!==liveRoom.code)return;const p=liveRoom.players[row.player_user_id]||(liveRoom.players[row.player_user_id]={profileId:row.player_user_id,name:row.player_display_name||'QB',score:0,locked:false});if(p.locked)return;p.locked=true;p.last={correct:row.correct_count,points:row.points,time:Number(row.response_time)||0};p.score=(p.score||0)+(row.points||0);renderHostLive()}).subscribe(async(status,err)=>{if(status==='SUBSCRIBED'){$('hostRealtimeDot').classList.add('good');$('hostRealtimeText').textContent='Live room connected';try{await liveRealtimeChannel.track({role:'host',room:code,organizationId:liveRoom.organizationId,sessionId,online_at:new Date().toISOString()})}catch(e){}resolve()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){reject(err||new Error(status))}})})}
+$('createRoom').onclick=async()=>{if(!requireStaff())return;const qs=questions.filter(q=>sectionMatches(q,$('hostSection').value)&&playableQuestion(q)&&(q.availability==='live'||q.availability==='both'));if(!qs.length){alert('No published Live or Both questions are available yet.');return}await cleanupLiveChannel();const code=liveCode(),n=Math.min(+$('hostSnaps').value,qs.length),bank=$('hostOrder').value==='random'?shuffle(qs):[...qs];const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').insert({organization_id:currentOrganizationId,app:'qb',mode:'live',room_code:code,host_user_id:currentUser.id,status:'open'}).select('id').single();if(sessionError){alert('Live room could not be created: '+sessionError.message);return}liveRoom={code,sessionId:sessionRow.id,organizationId:currentOrganizationId,items:bank.slice(0,n),index:-1,players:{},roundOpen:false,roundToken:null,revealed:false};$('hostCode').value=code;$('hostRoomCodeDisplay').textContent=code;$('hostSetupFields').classList.add('hidden');$('hostRoomPanel').classList.remove('hidden');await subscribeHostRoom(code,sessionRow.id);$('hostRoundStatus').textContent='Room open. Waiting for QBs to join.';renderHostLive()}
 $('hostNext').onclick=async()=>{
   if(!liveRoom||liveRoom.roundOpen)return;
   if(liveRoom.index>=liveRoom.items.length-1){
@@ -2662,22 +2858,32 @@ $('hostNext').onclick=async()=>{
   },60);
 };
 async function hostRevealRound(){if(!liveRoom||!liveRoom.roundOpen||liveRoom.revealed)return;liveRoom.revealed=true;liveRoom.roundOpen=false;if(liveRoundTimer)clearInterval(liveRoundTimer);const q=liveRoom.items[liveRoom.index],board=Object.values(liveRoom.players).map(p=>({profileId:p.profileId,name:p.name,score:p.score||0,last:p.last||null})).sort((a,b)=>b.score-a.score);await hostBroadcast('reveal',{index:liveRoom.index,roundToken:liveRoom.roundToken,targets:q.targets,scoreboard:board});$('hostRevealBtn').disabled=true;$('hostNext').disabled=false;$('hostNext').textContent=liveRoom.index>=liveRoom.items.length-1?'Finish Game':'Release Next Snap';renderHostLive()}
-$('hostRevealBtn').onclick=()=>hostRevealRound();$('endLiveGame').onclick=async()=>{if(liveRoom)await hostBroadcast('game-over',{scoreboard:Object.values(liveRoom.players).map(p=>({profileId:p.profileId,name:p.name,score:p.score||0}))});await cleanupLiveChannel();liveRoom=null;$('hostRoomPanel').classList.add('hidden');$('hostSetupFields').classList.remove('hidden')}
+$('hostRevealBtn').onclick=()=>hostRevealRound();$('endLiveGame').onclick=async()=>{if(liveRoom){await hostBroadcast('game-over',{scoreboard:Object.values(liveRoom.players).map(p=>({profileId:p.profileId,name:p.name,score:p.score||0}))});try{await sb.from('game_sessions').update({status:'closed',ended_at:new Date().toISOString()}).eq('id',liveRoom.sessionId).eq('organization_id',liveRoom.organizationId)}catch(e){}}await cleanupLiveChannel();liveRoom=null;$('hostRoomPanel').classList.add('hidden');$('hostSetupFields').classList.remove('hidden')}
 
-function subscribePlayerRoom(code){return new Promise((resolve,reject)=>{liveRealtimeChannel=sb.channel(liveTopic(code),{config:{broadcast:{self:false},presence:{key:`player-${livePlayer.profileId}`}}});liveRealtimeChannel.on('broadcast',{event:'start-snap'},({payload})=>{if(payload?.room===livePlayer.room)startLivePlayerSnap(payload)}).on('broadcast',{event:'reveal'},({payload})=>{if(payload?.room===livePlayer.room)revealLivePlayerSnap(payload)}).on('broadcast',{event:'game-over'},({payload})=>{if(payload?.room===livePlayer.room)showLivePlayerFinal(payload.scoreboard||[])}).subscribe(async(status,err)=>{if(status==='SUBSCRIBED'){$('joinRealtimeDot').classList.add('good');$('joinRealtimeText').textContent='Connected to live room';await liveRealtimeChannel.track({role:'player',room:code,profileId:livePlayer.profileId,name:livePlayer.name,online_at:new Date().toISOString()});await liveRealtimeChannel.send({type:'broadcast',event:'player-ready',payload:{room:code,profileId:livePlayer.profileId,name:livePlayer.name}});resolve()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){reject(err||new Error(status))}})})}
+function subscribePlayerRoom(code,sessionId){return new Promise((resolve,reject)=>{liveRealtimeChannel=sb.channel(liveTopic(code,sessionId),{config:{broadcast:{self:false},presence:{key:`player-${livePlayer.profileId}`}}});liveRealtimeChannel.on('broadcast',{event:'start-snap'},({payload})=>{if(payload?.room===livePlayer.room&&payload.organizationId===livePlayer.organizationId&&payload.sessionId===livePlayer.sessionId)startLivePlayerSnap(payload)}).on('broadcast',{event:'reveal'},({payload})=>{if(payload?.room===livePlayer.room&&payload.organizationId===livePlayer.organizationId&&payload.sessionId===livePlayer.sessionId)revealLivePlayerSnap(payload)}).on('broadcast',{event:'game-over'},({payload})=>{if(payload?.room===livePlayer.room&&payload.organizationId===livePlayer.organizationId&&payload.sessionId===livePlayer.sessionId)showLivePlayerFinal(payload.scoreboard||[])}).subscribe(async(status,err)=>{if(status==='SUBSCRIBED'){$('joinRealtimeDot').classList.add('good');$('joinRealtimeText').textContent='Connected to live room';await liveRealtimeChannel.track({role:'player',room:code,organizationId:livePlayer.organizationId,sessionId,profileId:livePlayer.profileId,name:livePlayer.name,online_at:new Date().toISOString()});await liveRealtimeChannel.send({type:'broadcast',event:'player-ready',payload:{room:code,organizationId:livePlayer.organizationId,sessionId,profileId:livePlayer.profileId,name:livePlayer.name}});resolve()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){reject(err||new Error(status))}})})}
 $('joinRoom').onclick=async()=>{
-  if(!selectedJoinQB){alert('Select and sign in to your profile first.');return}
-  const selectedQB=QB_PROFILES.find(q=>q.id===selectedJoinQB);
-  if(selectedQB&&!selectedQB.demo&&playerSession?.profileId!==selectedJoinQB){alert('Sign in to this QB profile before joining.');return}
-  if(selectedQB&&!selectedQB.demo&&playerSession?.mustChange){openRequiredPinChange(selectedQB,'join');return}
-  if(selectedQB?.demo&&!currentUser){selectStaffProfile(selectedQB,'join');return}
+  if(!currentUser){openAccountLogin('join');return}
+  const selectedQB=profileById(selectedJoinQB);
+  if(!selectedQB||selectedQB.id!==currentUser.id){alert('Sign in to your account before joining.');openAccountLogin('join');return}
+  if(selectedQB.enabled===false){openDeactivatedAccount();return}
+  if(selectedQB.mustChange){openRequiredPasswordChange(selectedQB,'join');return}
+  const room=$('joinCode').value.trim().toUpperCase(),name=$('joinName').value.trim()||selectedQB.name;
+  if(!room){alert('Enter the room code.');return}
+  const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').select('id').eq('organization_id',currentOrganizationId).eq('app','qb').eq('mode','live').eq('room_code',room).eq('status','open').order('started_at',{ascending:false}).limit(1).maybeSingle();
+  if(sessionError){alert('Live room lookup failed: '+sessionError.message);return}
+  if(!sessionRow){alert('Live room not found. Ask your coach to open the room first.');return}
   await confirmLandscapeBeforeFirstSnap();
-  const room=$('joinCode').value.trim().toUpperCase(),name=$('joinName').value.trim();if(!room||!name||!selectedJoinQB){alert('Enter the room code and select your QB profile.');return}await cleanupLiveChannel();livePlayer={room,name,profileId:selectedJoinQB};$('joinedRoomCode').textContent=room;$('joinedQBName').textContent=name;$('joinSetup').classList.add('hidden');$('joinLobby').classList.remove('hidden');await subscribePlayerRoom(room);$('joinStatus').innerHTML='<div class="resultBanner good">READY</div><p class="muted">Connected. Waiting for coach to release the first snap.</p>'}
-async function playerBroadcastAnswer(payload){if(liveRealtimeChannel)await liveRealtimeChannel.send({type:'broadcast',event:'answer',payload:{room:livePlayer.room,profileId:livePlayer.profileId,name:livePlayer.name,...payload}})}
+  await cleanupLiveChannel();
+  livePlayer={room,name,profileId:selectedJoinQB,sessionId:sessionRow.id,organizationId:currentOrganizationId};
+  $('joinedRoomCode').textContent=room;$('joinedQBName').textContent=name;$('joinSetup').classList.add('hidden');$('joinLobby').classList.remove('hidden');
+  await subscribePlayerRoom(room,sessionRow.id);
+  $('joinStatus').innerHTML='<div class="resultBanner good">READY</div><p class="muted">Connected. Waiting for coach to release the first snap.</p>'}
+async function playerBroadcastAnswer(payload){if(liveRealtimeChannel)await liveRealtimeChannel.send({type:'broadcast',event:'answer',payload:{room:livePlayer.room,organizationId:livePlayer.organizationId,sessionId:livePlayer.sessionId,profileId:livePlayer.profileId,name:livePlayer.name,...payload}})}
 function startLivePlayerSnap(msg){
   if(livePlayerTimer)clearInterval(livePlayerTimer);
   $('joinLobby').classList.add('hidden');$('livePlayerScoreboard').classList.add('hidden');$('livePlayerGame').classList.remove('hidden');
   const q=msg.question;
+  livePlayer.sessionId=msg.sessionId||livePlayer.sessionId;
   livePlayerState={
     question:q,roundToken:msg.roundToken,startsAt:+msg.startsAt,
     answerStartsAt:+msg.answerStartsAt||(+msg.startsAt+(PLAY_CALL_SECONDS+LOOK_SECONDS)*1000),
@@ -2733,7 +2939,7 @@ async function lockLivePlayerAnswer(){
   $('liveLockedOverlay').classList.remove('hidden');
   await Promise.all([
     playerBroadcastAnswer({roundToken:st.roundToken,questionId:st.question.id,correct:st.correct,points:st.points,time:st.elapsed,picks:st.picks}),
-    saveProfileResult({profileId:livePlayer.profileId,questionId:st.question.id,mode:'live',correct:st.correct,time:st.elapsed,points:st.points,roomCode:livePlayer.room})
+    saveProfileResult({profileId:livePlayer.profileId,questionId:st.question.id,mode:'live',correct:st.correct,time:st.elapsed,points:st.points,roomCode:livePlayer.room,sessionId:livePlayer.sessionId})
   ]);
 }
 function revealLivePlayerSnap(msg){const s=livePlayerState;if(!s||msg.roundToken!==s.roundToken)return;if(livePlayerTimer)clearInterval(livePlayerTimer);hideSnapIntro('liveSnapIntro');hideLookOverlay('liveLookCountdown');const w=$('liveJoinImage');questionFeedback(w,s.picks,{...s.question,targets:msg.targets||s.question.targets});const txt=s.correct===2?(s.question.readType==='conflict'?'BOTH CORRECT':'CORRECT READ'):s.correct===1?'ONE CORRECT':'INCORRECT';$('liveRevealOverlay').innerHTML=`<strong>${txt}</strong><span>+${s.points}</span>`;$('liveRevealOverlay').classList.remove('hidden');setTimeout(()=>showLivePlayerBoard(msg.scoreboard||[]),1200)}
@@ -2743,8 +2949,6 @@ window.addEventListener('beforeunload',()=>{try{cleanupLiveChannel()}catch(e){}}
 
 
 renderQuestionList();updateBankCount();renderBoard($('scoreboard'));renderCoachImage();renderProfiles();
-loadProfileStatsFromSupabase();
-restorePlayerSession();
 refreshAuth();
 sb.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){
