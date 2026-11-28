@@ -1584,12 +1584,14 @@ async function changeAccountPassword(){
   if(p1!==p2){$('changeAccountPasswordMessage').textContent='The two passwords do not match.';return}
   const btn=$('changeAccountPasswordBtn');btn.disabled=true;btn.textContent='Saving…';
   try{
+    const identityId=currentPlayerIdentity?.id,userId=currentUser?.id;
     const {error}=await sb.auth.updateUser({password:p1});
     if(error)throw error;
-    if(currentPlayerIdentity){
-      const {error:flagError}=await sb.from('player_identities').update({must_change_password:false}).eq('id',currentPlayerIdentity.id).eq('user_id',currentUser.id);
+    if(identityId&&userId){
+      const {data:flagRows,error:flagError}=await sb.from('player_identities').update({must_change_password:false}).eq('id',identityId).eq('user_id',userId).select('id');
       if(flagError)throw flagError;
-      currentPlayerIdentity.must_change_password=false;
+      if(!flagRows?.length)throw new Error('Your password was changed, but the first-login flag could not be cleared. Sign in again.');
+      if(currentPlayerIdentity)currentPlayerIdentity.must_change_password=false;
     }
     closeAccountModal(true);
     await refreshAuth();
