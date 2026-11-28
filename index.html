@@ -1834,10 +1834,16 @@ const TOTAL_TIMED_SECONDS=PLAY_CALL_SECONDS+LOOK_SECONDS+ANSWER_SECONDS;
 
 let game={name:'',items:[],index:0,score:0,both:0,partial:0,streak:0,bestStreak:0,times:[],picks:[],startedAt:0,done:false,timerId:null,lastPoints:0,lastResult:'',lastTime:6};
 
-function storagePublicUrl(path){
-  if(!path)return '';
-  if(/^https?:\/\//.test(path))return path;
-  return sb.storage.from(QB_IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+function isHttpUrl(v){return /^https?:\/\//.test(String(v||''))}
+async function hydrateQuestionImages(list){
+  const paths=[...new Set((list||[]).map(q=>q.imagePath).filter(Boolean))];
+  if(!paths.length||!currentUser)return;
+  try{
+    const {data,error}=await sb.storage.from(QB_IMAGE_BUCKET).createSignedUrls(paths,3600);
+    if(error)throw error;
+    const byPath=new Map((data||[]).map(x=>[x.path,x.signedUrl]));
+    (list||[]).forEach(q=>{if(q.imagePath&&byPath.get(q.imagePath))q.image=byPath.get(q.imagePath)});
+  }catch(e){console.warn('Question image signing failed:',e)}
 }
 function readQuestionMeta(title){
   if(!String(title).startsWith('QBREAD1:'))return null;
@@ -1855,13 +1861,14 @@ function rowToQuestion(r){
     {x:+r.defender_1_x,y:+r.defender_1_y,radius:+(r.defender_1_radius||.065)},
     {x:+r.defender_2_x,y:+r.defender_2_y,radius:+(r.defender_2_radius||.065)}
   ];
-  const imagePath=d.imagePath||r.image_path||null;
+  const rawImage=r.image_url||'';
+  const imagePath=d.imagePath||r.image_path||(!isHttpUrl(rawImage)&&rawImage?rawImage:null);
   return {
     id:r.id,
     organizationId:r.organization_id,
     name:d.name||meta?.name||r.title||'Question',
     readType,targetCount:d.targetCount||meta?.targetCount||(readType==='defender'?1:readType==='progression'?Math.max(2,targets.length):2),heading:d.heading||meta?.heading||'',direction:(d.direction||meta?.direction)==='left'?'left':'right',
-    image:storagePublicUrl(r.image_url||imagePath),
+    image:isHttpUrl(rawImage)?rawImage:'',
     imagePath,
     targets,
     opponent:r.opponent||d.opponent||'',
@@ -2000,6 +2007,7 @@ async function loadQuestionsFromSupabase(){
     return;
   }
   questions=(data||[]).map(rowToQuestion);
+  await hydrateQuestionImages(questions);
   renderQuestionList();updateBankCount();
   refreshLibraryControls();
   const livePractice=questions.filter(q=>sectionMatches(q,$('practiceSection').value)&&playableQuestion(q)&&(q.availability==='practice'||q.availability==='both')).length;
@@ -2168,7 +2176,7 @@ $('saveQuestion').onclick=async()=>{
     const payload={
       organization_id:currentOrganizationId,
       opponent:$('qOpponent').value.trim()||'',
-      image_url:imagePath?storagePublicUrl(imagePath):editingOriginalImageUrl,
+      image_url:imagePath||(isHttpUrl(editingOriginalImageUrl)&&!editingOriginalImageUrl.includes('/object/sign/')?editingOriginalImageUrl:''),
       library_status:$('qLibraryStatus').value,
       detail
     };
