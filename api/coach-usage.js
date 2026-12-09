@@ -222,13 +222,27 @@ async function handler(req, res) {
     const staffMemberships = (Array.isArray(memberships) ? memberships : [])
       .filter((m) => STAFF_ROLES.includes(m.role))
       .sort((a, b) => (ROLE_RANK[a.role] ?? 9) - (ROLE_RANK[b.role] ?? 9));
+    // Pigskin admins hold no staff membership in client programs, but they
+    // may view a program's usage while demoing it. The check uses the
+    // caller's own JWT against the pigskin_admins table (RLS lets an admin
+    // read only their own row), so no service key is involved here.
+    let isPigskinAdmin = false;
+    try {
+      const adminRows = await fetchJson('/rest/v1/pigskin_admins', headers, [
+        ['select', 'user_id'],
+        ['user_id', 'eq.' + user.id],
+      ]);
+      isPigskinAdmin = Array.isArray(adminRows) && adminRows.length > 0;
+    } catch {
+      isPigskinAdmin = false;
+    }
     const requestedOrg = req.query?.organization_id;
     if (requestedOrg && !UUID_RE.test(requestedOrg)) return res.status(400).json({ error: 'Invalid organization.' });
     const membership = requestedOrg
       ? staffMemberships.find((m) => m.organization_id === requestedOrg)
       : staffMemberships[0];
-    if (!membership) return res.status(403).json({ error: 'Coach account required' });
-    const organizationId = membership.organization_id;
+    if (!membership && !(isPigskinAdmin && requestedOrg)) return res.status(403).json({ error: 'Coach account required' });
+    const organizationId = membership ? membership.organization_id : requestedOrg;
 
     const range = ['week', 'lastweek', '30', 'all'].includes(req.query?.range) ? req.query.range : 'week';
     const dates = period(range);

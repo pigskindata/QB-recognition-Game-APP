@@ -1102,6 +1102,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
   </div>
 </div>
 <div class="app">
+  <div id="demoBanner" class="hidden" style="background:#F5B921;color:#0B1F3A;font-weight:700;padding:10px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><span id="demoBannerText">ADMIN DEMO</span><button class="btn" id="demoBannerExit" type="button" style="background:#0B1F3A;color:#fff">Exit demo</button></div>
   <div class="topbar">
     <div class="brand">
       <div class="brandLockup">
@@ -1171,6 +1172,15 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>Program Access</h2><p class="muted">This is where Pigskin controls each program's term.</p></div></div>
 <div id="programAccessList"></div>
 <div class="saveState" id="programAccessStatus" role="status"></div>
+</div>
+<div id="adminDemoPanel" class="card hidden" style="margin-bottom:20px">
+<div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>Admin Demo</h2><p class="muted">Open a program exactly as its coach sees it. You can view its question bank and set up new plays in it. Demo practice reps are never saved to the program, and player accounts stay the coach's job.</p></div></div>
+<div class="coachMetaGrid">
+<div class="field"><label>Program</label><select id="demoProgramSelect"></select></div>
+</div>
+<button class="btn primary" id="demoOpenBtn" type="button">Demo This Program</button>
+<button class="btn" id="demoExitBtn" type="button">Exit Demo</button>
+<div class="saveState" id="demoStatus" role="status"></div>
 </div>
 <div id="programBrandingPanel" class="card hidden" style="margin-bottom:20px">
 <div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>Program Branding</h2><p class="muted">Set your program colors and logo. They apply to the header and game screens for your program.</p></div></div>
@@ -1510,6 +1520,10 @@ let currentOrganizationId=null;
 let currentRole=null;
 let currentPlayerIdentity=null;
 let currentIsPigskinAdmin=false;
+let demoOrganizationId=null;
+let demoOrganizationName='';
+let adminPrograms=[];
+function isDemoMode(){return currentIsPigskinAdmin&&!!demoOrganizationId}
 let QB_PROFILES=[];
 let selectedPracticeQB=null, selectedJoinQB=null;
 let pendingAccountMode='practice';
@@ -1695,8 +1709,25 @@ async function loadAccountContext(){
   if(previousOrg&&currentMemberships.some(m=>m.organization_id===previousOrg))orgId=previousOrg;
   else if(identities.length)orgId=(identities.find(i=>currentMemberships.some(m=>m.organization_id===i.organization_id))||identities[0]).organization_id;
   else if(sortedMemberships.length)orgId=sortedMemberships[0].organization_id;
+  // Pigskin-admin demo: an admin with no staff membership in any program
+  // demos one program at a time. The demo org wins over the membership
+  // default, and the admin acts with demo-scoped role 'admin' for that
+  // org only. Row-level security for the demo org comes from the
+  // pigskin_admin_demo_access migration, not from a membership row.
+  try{
+    const adminRes=await sb.from('pigskin_admins').select('user_id').eq('user_id',currentUser.id).maybeSingle();
+    currentIsPigskinAdmin=!adminRes.error&&!!adminRes.data;
+  }catch(e){currentIsPigskinAdmin=false}
+  if(currentIsPigskinAdmin&&demoOrganizationId){
+    const demoOrgRes=await sb.from('organizations').select('id,name,access_status,access_term_months,access_started_at,access_expires_at,brand_primary,brand_accent,brand_logo_path').eq('id',demoOrganizationId).maybeSingle();
+    if(!demoOrgRes.error&&demoOrgRes.data){
+      if(!currentOrganizations.some(o=>o.id===demoOrgRes.data.id))currentOrganizations.push(demoOrgRes.data);
+      orgId=demoOrganizationId;
+      demoOrganizationName=demoOrgRes.data.name||demoOrganizationId;
+    }else{demoOrganizationId=null;demoOrganizationName=''}
+  }
   currentOrganizationId=orgId;
-  currentRole=currentMemberships.find(m=>m.organization_id===orgId)?.role||null;
+  currentRole=(currentIsPigskinAdmin&&demoOrganizationId)?'admin':currentMemberships.find(m=>m.organization_id===orgId)?.role||null;
   currentPlayerIdentity=identities.find(i=>i.organization_id===orgId)||null;
   await applyBranding(currentOrganization());
   await loadPlayerProfiles();
@@ -1704,7 +1735,7 @@ async function loadAccountContext(){
 }
 
 function clearAccountContext(){
-  currentUser=null;currentProfile=null;currentMemberships=[];currentOrganizations=[];currentOrganizationId=null;currentRole=null;currentPlayerIdentity=null;currentIsPigskinAdmin=false;QB_PROFILES=[];
+  currentUser=null;currentProfile=null;currentMemberships=[];currentOrganizations=[];currentOrganizationId=null;currentRole=null;currentPlayerIdentity=null;currentIsPigskinAdmin=false;demoOrganizationId=null;demoOrganizationName='';QB_PROFILES=[];
   cloudProfileStats={};cloudBoardCache=[];questions=[];
   clearPlayerSelections();clearCoachUsage();syncPlayerAccounts();applyBranding(null);syncProgramBranding();
 }
@@ -1832,6 +1863,14 @@ async function loadProfileStatsFromSupabase(){
 async function saveProfileResult({profileId,questionId,mode,correct,time,points,roomCode=null,gameScore=null,sessionId=null}){
   if(!profileId)return false;
   const status=$('cloudSaveStatus'),dot=$('cloudSaveDot'),txt=$('cloudSaveText');
+  // Demo reps are never saved to the program: an admin demoing a client
+  // must be able to run a rep without writing into that client's record.
+  if(isDemoMode()){
+    if(status)status.className='cloudSaveStatus saved';
+    if(dot)dot.classList.add('good');
+    if(txt)txt.textContent='Demo rep — not saved to the program';
+    return true;
+  }
   if(status)status.className='cloudSaveStatus saving';
   if(dot)dot.classList.remove('good','bad');
   if(txt)txt.textContent='Saving result…';
@@ -2051,7 +2090,7 @@ function rowToQuestion(r){
 async function refreshAuth(){
   try{
     await loadAccountContext();
-    syncCoachUsage();syncPlayerAccounts();await syncInviteCoach();syncProgramBranding();
+    syncCoachUsage();syncPlayerAccounts();await syncInviteCoach();syncProgramBranding();syncDemoPanel();updateDemoBanner();
     if(passwordLandingActive){show('recoveryView');return}
     $('connectionDot')?.classList.toggle('on',!!currentUser);
     $('connectionText').textContent=currentUser?'Supabase connected':'Supabase connected · sign in to play or build';
@@ -2614,6 +2653,7 @@ $('coachUsageRefresh').onclick=loadCoachUsage;$('coachUsageRange').onchange=load
 
 $('resetAllScores').onclick=async()=>{
   if(!requireStaff())return;
+  if(isDemoMode()){alert('Demo mode — scores belong to the program. Reset them from the coach account.');return}
   if(!confirm('RESET ALL SCORES FOR THIS PROGRAM TO ZERO? This permanently deletes saved practice and live results for this program. Questions are not affected.'))return;
   if(!confirm('Final confirmation: zero every score for this program now?'))return;
   $('saveMessage').textContent='Resetting program scores…';
@@ -2666,8 +2706,9 @@ function syncPlayerAccounts(){
   if(currentOrganizationId)orgSelect.value=currentOrganizationId;
   orgSelect.disabled=staffMemberships.length<2;
   const canProvision=canProvisionAccounts();
-  $('playerProvisionControls').classList.toggle('hidden',!canProvision);
-  $('playerProvisionNote').textContent=canProvision?'':'Provisioning and deactivation require an owner or admin account. You can still reset passwords.';
+  const demoMode=isDemoMode();
+  $('playerProvisionControls').classList.toggle('hidden',!canProvision||demoMode);
+  $('playerProvisionNote').textContent=demoMode?'Demo mode — player accounts belong to the program coach. Provisioning is disabled in a demo.':canProvision?'':'Provisioning and deactivation require an owner or admin account. You can still reset passwords.';
 }
 function orgAccessActive(org){
   if(!org)return true;
@@ -2726,12 +2767,13 @@ async function syncInviteCoach(){
   currentIsPigskinAdmin=!error&&!!data;
   panel.classList.toggle('hidden',!currentIsPigskinAdmin);
   accessPanel?.classList.toggle('hidden',!currentIsPigskinAdmin);
-  if(currentIsPigskinAdmin)loadProgramAccess();
+  if(currentIsPigskinAdmin){loadProgramAccess();loadDemoPrograms()}
 }
 
 $('saveBrandingBtn').onclick=async()=>{
 const status=$('programBrandingStatus');
-if(!currentUser||!['owner','admin'].includes(currentRole)||!currentOrganizationId){status.textContent='Program branding requires an owner or admin account.';return}
+if(isDemoMode()){status.textContent='Demo mode — branding belongs to the program coach.';return}
+  if(!currentUser||!['owner','admin'].includes(currentRole)||!currentOrganizationId){status.textContent='Program branding requires an owner or admin account.';return}
 const btn=$('saveBrandingBtn');btn.disabled=true;btn.textContent='Saving…';status.textContent='Saving branding…';
 let newPath=null;
 try{
@@ -2758,6 +2800,71 @@ if(newPath){try{await sb.storage.from(QB_IMAGE_BUCKET).remove([newPath])}catch(e
 status.textContent=err.message||String(err);
 }finally{btn.disabled=false;btn.textContent='Save Branding'}
 };
+// ---- Pigskin-admin demo ----------------------------------------------
+// A Pigskin admin demos one program at a time. Demo state lives in
+// demoOrganizationId/demoOrganizationName (module scope) so it survives
+// refreshAuth; loadAccountContext resolves it to currentOrganizationId
+// with demo-scoped role 'admin'. Row-level security for the demo org is
+// supplied by the pigskin_admin_demo_access migration — without it, the
+// question bank loads empty and play saves fail with a clear message.
+// Demo practice reps are never saved (see saveProfileResult + startGame).
+function syncDemoPanel(){
+  const panel=$('adminDemoPanel');if(!panel)return;
+  panel.classList.toggle('hidden',!currentIsPigskinAdmin);
+  if(!currentIsPigskinAdmin)return;
+  const select=$('demoProgramSelect');
+  if(select&&adminPrograms.length){
+    const current=select.value||demoOrganizationId||'';
+    select.innerHTML=adminPrograms.map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.name||p.id)}</option>`).join('');
+    if(current&&adminPrograms.some(p=>p.id===current))select.value=current;
+  }
+  if(demoOrganizationId){
+    $('demoStatus').textContent=`Demoing ${demoOrganizationName||demoOrganizationId}. Plays you save go to this program.`;
+    $('demoOpenBtn').textContent='Switch Demo Program';
+  }else{
+    $('demoStatus').textContent='Pick a program to demo it as its coach sees it.';
+    $('demoOpenBtn').textContent='Demo This Program';
+  }
+}
+function updateDemoBanner(){
+  const banner=$('demoBanner');if(!banner)return;
+  const demo=isDemoMode();
+  banner.classList.toggle('hidden',!demo);
+  if(demo)$('demoBannerText').textContent=`ADMIN DEMO — viewing ${demoOrganizationName||'this program'} as its coach sees it · plays you save go to ${demoOrganizationName||'this program'} · practice reps are NOT saved`;
+}
+async function loadDemoPrograms(){
+  const select=$('demoProgramSelect');if(!select||!currentIsPigskinAdmin)return;
+  try{
+    const data=await callProvisionFunction({action:'list_programs'});
+    adminPrograms=data?.programs||[];
+    syncDemoPanel();
+  }catch(err){
+    $('demoStatus').textContent='Could not list programs: '+(err.message||String(err));
+  }
+}
+async function openDemo(){
+  if(!currentIsPigskinAdmin)return;
+  const select=$('demoProgramSelect');
+  const id=select?.value||'';
+  if(!id){$('demoStatus').textContent='Pick a program first.';return}
+  demoOrganizationId=id;
+  demoOrganizationName=adminPrograms.find(p=>p.id===id)?.name||id;
+  $('demoStatus').textContent='Opening demo…';
+  await refreshAuth();
+  await loadQuestionsFromSupabase();
+  syncDemoPanel();updateDemoBanner();
+  $('demoStatus').textContent=`Demoing ${demoOrganizationName}. Plays you save go to this program.`;
+}
+async function exitDemo(){
+  demoOrganizationId=null;demoOrganizationName='';
+  await refreshAuth();
+  await loadQuestionsFromSupabase();
+  syncDemoPanel();updateDemoBanner();
+  if($('demoStatus'))$('demoStatus').textContent='Demo closed. Pick a program to demo it again.';
+}
+$('demoOpenBtn').onclick=()=>openDemo();
+$('demoExitBtn').onclick=()=>exitDemo();
+$('demoBannerExit').onclick=()=>exitDemo();
 $('inviteCoachBtn').onclick=async()=>{
   const program_name=$('inviteProgramName').value.trim();
   const coach_name=$('inviteCoachName').value.trim();
@@ -2987,7 +3094,7 @@ function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 $('startGame').onclick=async()=>{
   if(!currentUser){openAccountLogin('practice');return}
   if(programAccessPaused()){alert('Program access is paused. Contact Pigskin Data to restore access.');show('accessPausedView');return}
-  if(currentIsPigskinAdmin&&!currentOrganizationId){alert('You are signed in as a Pigskin admin. Practice needs a program player profile — use Invite Coach or Program Access in Coach view.');show('coachView');return}
+  if(currentIsPigskinAdmin&&!currentOrganizationId){alert('You are signed in as a Pigskin admin. Practice needs a program player profile — use Admin Demo, Invite Coach, or Program Access in Coach view.');show('coachView');return}
   if(!currentOrganizationId){alert('Your account is signed in, but it is not attached to a program yet.');return}
   const selectedQB=profileById(selectedPracticeQB)||sessionQB()||staffProfile();
   if(selectedQB&&selectedQB.id===currentUser.id)selectedPracticeQB=selectedQB.id;
@@ -2996,7 +3103,7 @@ $('startGame').onclick=async()=>{
   if(selectedQB.enabled===false){openDeactivatedAccount();return}
   if(selectedQB.mustChange){openRequiredPasswordChange(selectedQB,'practice');return}
   await confirmLandscapeBeforeFirstSnap();
-  const availableQuestions=questions.filter(q=>sectionMatches(q,$('practiceSection').value)&&playableQuestion(q)&&(q.availability==='practice'||q.availability==='both'));if(!availableQuestions.length){alert('No published practice questions are available yet.');if(currentIsPigskinAdmin||isStaffRole(currentRole))show('coachView');return}const name=$('playerName').value.trim()||'QB';let n=$('snapCount').value==='all'?availableQuestions.length:+$('snapCount').value;const pool=$('randomizeOrder')?.checked?shuffle(availableQuestions):[...availableQuestions];let sessionId=null;try{const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').insert({organization_id:currentOrganizationId,app:'qb',mode:'practice',room_code:null,host_user_id:currentUser.id,status:'open'}).select('id').single();if(sessionError)throw sessionError;sessionId=sessionRow.id}catch(e){console.warn('Practice session could not be created:',e)}game={name,sessionId,items:pool.slice(0,Math.min(n,availableQuestions.length)),index:0,score:0,both:0,partial:0,streak:0,bestStreak:0,times:[],picks:[],startedAt:0,done:false,timerId:null,lastPoints:0,lastResult:'',lastTime:6};$('startScreen').classList.add('hidden');$('finalScreen').classList.add('hidden');$('scoreScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');await enterLandscapeGameMode();loadSnap()};
+  const availableQuestions=questions.filter(q=>sectionMatches(q,$('practiceSection').value)&&playableQuestion(q)&&(q.availability==='practice'||q.availability==='both'));if(!availableQuestions.length){alert('No published practice questions are available yet.');if(currentIsPigskinAdmin||isStaffRole(currentRole))show('coachView');return}const name=$('playerName').value.trim()||'QB';let n=$('snapCount').value==='all'?availableQuestions.length:+$('snapCount').value;const pool=$('randomizeOrder')?.checked?shuffle(availableQuestions):[...availableQuestions];let sessionId=null;if(!isDemoMode())try{const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').insert({organization_id:currentOrganizationId,app:'qb',mode:'practice',room_code:null,host_user_id:currentUser.id,status:'open'}).select('id').single();if(sessionError)throw sessionError;sessionId=sessionRow.id}catch(e){console.warn('Practice session could not be created:',e)}game={name,sessionId,items:pool.slice(0,Math.min(n,availableQuestions.length)),index:0,score:0,both:0,partial:0,streak:0,bestStreak:0,times:[],picks:[],startedAt:0,done:false,timerId:null,lastPoints:0,lastResult:'',lastTime:6};$('startScreen').classList.add('hidden');$('finalScreen').classList.add('hidden');$('scoreScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');await enterLandscapeGameMode();loadSnap()};
 function loadSnap(){
   clearInterval(game.timerId);
   game.picks=[];game.done=false;game.phase='loading';game.answerStartedAt=0;
