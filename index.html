@@ -1047,6 +1047,9 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 }
 
 #playTab{display:none!important}
+.tabs .btn{transition:transform .12s,border-color .12s}
+.tabs .btn.primary{background:var(--brand-accent);color:var(--tab-ink,#111820)}
+#coachView:has(#coachWelcome:not(.hidden)) #signInBtn{display:none!important}
 #coachSteps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 #coachSteps:empty{display:none}
 #coachSteps .btn{min-height:44px}
@@ -1146,6 +1149,12 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 
   <section id="coachView" class="hidden">
 <nav id="coachSteps" aria-label="Program setup"></nav>
+<div class="card" id="coachWelcome" style="margin-bottom:18px">
+<div class="sectionLabel">Coach &amp; Admin</div>
+<h2>Set up your program</h2>
+<p class="muted">Pigskin Data admins can invite a head coach. Program owners and admins can upload the roster, set team colours and add a logo. Coaches can build training sections and review QB stats.</p>
+<button type="button" id="coachLogin" class="btn primary" style="margin-top:12px">Sign in with email</button>
+</div>
 <div id="coachUsagePanel" class="card hidden" style="margin-bottom:20px">
 <div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>QB Usage · Coaches Only</h2><p class="muted">Saved practice and live attempts across devices.</p></div><button class="btn" id="coachUsageRefresh">Refresh usage</button></div>
 <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:12px 0"><label for="coachUsageRange">Period</label><select id="coachUsageRange"><option value="week">This week</option><option value="lastweek">Last week</option><option value="30">Last 30 days</option><option value="all">All saved results</option></select><label><input type="checkbox" id="coachUsageStaff"> Include staff/demo profiles</label></div>
@@ -1225,7 +1234,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <li>Click both conflict defenders to place 2 marks. Click a mark again to remove it; Clear Marks removes both.</li>
 <li>Name the play and set Offense moving to match the still.</li>
 <li>Set Question use, Status to Published, and Library to LIVE - current opponent.</li>
-<li>Save Question to Supabase, then run a test rep in Practice.</li>
+<li>Save Question, then run a test rep in Practice.</li>
 </ol>
 </div>
 <div>
@@ -1237,7 +1246,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <li>Click the one defender the QB keys to place 1 mark. Click it again to remove it, or use Clear Marks.</li>
 <li>Write the Decision heading the QB sees first, and set Offense moving to match the still.</li>
 <li>Set Question use, Status to Published, and Library to LIVE - current opponent.</li>
-<li>Save Question to Supabase, then run a test rep from QB Read Progression.</li>
+<li>Save Question, then run a test rep from QB Read Progression.</li>
 </ol>
 </div>
 <div>
@@ -1249,7 +1258,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <li>Click the reads in order: 1st, 2nd, 3rd, and so on. Order matters. Click a mark again to remove it, or use Clear Marks to redo the order.</li>
 <li>Write the Decision heading the QB sees first, and set Offense moving to match the still.</li>
 <li>Set Question use, Status to Published, and Library to LIVE - current opponent.</li>
-<li>Save Question to Supabase, then run a test rep from QB Read Progression.</li>
+<li>Save Question, then run a test rep from QB Read Progression.</li>
 </ol>
 </div>
 </div>
@@ -1260,7 +1269,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
     <div class="grid">
       <div class="card">
         <h2>Create Question</h2>
-        <p class="muted">Upload the screenshot at the decision point, choose the drill type, then tag the defender or receivers. Receiver progression tags must be in read order. Save with any number of tags, including none, to let Taylor finish the reads later. Incomplete reads are saved as Draft and stay out of player drills until completed and published.</p>
+        <p class="muted">Upload the screenshot at the decision point, choose the drill type, then tag the defender or receivers. Receiver progression tags must be in read order. Save with any number of tags, including none, so another coach can finish the reads later. Incomplete reads are saved as Draft and stay out of player drills until completed and published.</p>
 
         <div class="connectionBar">
           <div class="connectionState"><span class="connectionDot" id="connectionDot"></span><span id="connectionText">Checking Supabase…</span></div>
@@ -1295,10 +1304,10 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
         <div class="toolbar" style="margin-top:12px">
           <button class="btn" id="clearMarks">Clear Marks</button>
           <button class="btn hidden" id="cancelQuestionEdit">Cancel Edit</button>
-          <button class="btn primary" id="saveQuestion" disabled>Save Question to Supabase</button>
+          <button class="btn primary" id="saveQuestion" disabled>Save Question</button>
         </div>
         <div class="saveState" id="saveMessage"></div>
-        <p class="fine" style="margin-top:10px">Save at any point with no tags or partial reads. Draft plays stay in the coach library for Taylor to finish. For progressions, tag receivers in read order, then choose Published when ready.</p>
+        <p class="fine" style="margin-top:10px">Save at any point with no tags or partial reads. Draft plays stay in the coach library for your staff to finish. For progressions, tag receivers in read order, then choose Published when ready.</p>
       </div>
       <div class="card">
         <div class="libraryHeader">
@@ -1570,8 +1579,9 @@ function resetScope(){
  const key=JSON.stringify([currentUser?.id,currentOrganizationId,isDemoMode()]);
  if(key===activeScope)return;
  activeScope=key;scopeRevision++;bankRequest++;
+ for(const id of ['practiceSnapIntro','liveSnapIntro']){const label=$(id).querySelector('span');if(label){label.textContent='';label.style.borderBottom=''}}
  clearRosterDraft();clearInviteLink();
- $('brandLogoFile').value='';$('programBrandingPanel').classList.add('hidden');
+ $('brandScope').textContent='';$('brandLogoFile').value='';$('programBrandingPanel').classList.add('hidden');
  $('brandPrimaryColor').value=DEFAULT_BRAND.primary;$('brandAccentColor').value=DEFAULT_BRAND.accent;
  $('programBrandingStatus').textContent='';
  $('unitName').value='';unitOrg=null;
@@ -1596,6 +1606,8 @@ oldLogo.removeAttribute('src');oldLogo.classList.add('hidden');$('brandLogoFallb
 const primary=validBrandColor(org?.brand_primary,DEFAULT_BRAND.primary);
 const accent=validBrandColor(org?.brand_accent,DEFAULT_BRAND.accent);
 const root=document.documentElement.style;
+const rgb=accent.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+root.setProperty('--tab-ink',rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.179?'#000':'#fff');
 root.setProperty('--brand-primary',primary);root.setProperty('--brand-primary-2',shadeBrandColor(primary,14));root.setProperty('--brand-primary-deep',shadeBrandColor(primary,-32));root.setProperty('--brand-primary-mid',shadeBrandColor(primary,22));root.setProperty('--brand-accent',accent);root.setProperty('--brand-accent-soft',shadeBrandColor(accent,16));root.setProperty('--accent',accent);
 const initials=org?.name?initialsFor(org.name):'PD';
 document.querySelectorAll('[data-brand-initials]').forEach(el=>{el.textContent=initials});
@@ -2226,7 +2238,7 @@ async function refreshAuth(){
     $('authMessage').textContent=err.message||String(err);
   }
 }
-$('signInBtn').onclick=()=>openAccountLogin('practice');
+$('coachLogin').onclick=$('signInBtn').onclick=()=>openAccountLogin('practice');
 $('signOutBtn').onclick=()=>signOutAccount();
 $('accessPausedSignOut').onclick=()=>signOutAccount();
 $('defPlayerSearch').addEventListener('input',renderDefensePlayers);
@@ -2477,7 +2489,7 @@ function renderCoachImage(){
   coachMarks.forEach((m,i)=>addMarker(w,m,i+1,'target'));
   $('saveQuestion').disabled=!coachFile&&!editingQuestionId;
   const instructions=$('qReadInstructions');
-  instructions.textContent=coachMarks.length===coachTargetCount()?'All reads tagged. Choose Published when ready for players.':`${coachMarks.length}/${coachTargetCount()} reads tagged · Save a draft now for Taylor to finish, or continue tagging.`
+  instructions.textContent=coachMarks.length===coachTargetCount()?'All reads tagged. Choose Published when ready for players.':`${coachMarks.length}/${coachTargetCount()} reads tagged · Save a draft now for your staff to finish, or continue tagging.`
 }
 $('coachImageWrap').addEventListener('click',e=>{
   if(!coachImg)return;
@@ -2506,7 +2518,7 @@ function resetQuestionEditor(){
   $('qName').value='';$('qOpponent').value='';$('qAvailability').value='both';$('qStatus').value='published';$('qLibraryStatus').value='live';
   $('imageInput').value='';coachImg=null;coachFile=null;coachMarks=[];
   $('editingBanner').classList.add('hidden');$('cancelQuestionEdit').classList.add('hidden');
-  $('saveQuestion').textContent='Save Question to Supabase';
+  $('saveQuestion').textContent='Save Question';
   renderCoachImage();
 }
 function editQuestion(q){
@@ -2522,7 +2534,7 @@ function editQuestion(q){
   $('saveQuestion').textContent='Update Question';
   renderCoachImage();
   document.querySelector('#coachView .grid')?.scrollIntoView({behavior:'smooth',block:'start'});
-  $('saveMessage').textContent='Editing play. Save at any point; Taylor can finish the defender or ordered progression reads later. Incomplete reads stay in Draft.';
+  $('saveMessage').textContent='Editing play. Save at any point. Your staff can finish tagging reads later. Incomplete reads stay in Draft.';
 }
 $('cancelQuestionEdit').onclick=()=>resetQuestionEditor();
 
@@ -2592,7 +2604,7 @@ $('saveQuestion').onclick=async()=>{
     if(newPath){try{await sb.storage.from(QB_IMAGE_BUCKET).remove([newPath])}catch(e){}}
     $('saveMessage').textContent=(editingQuestionId?'Update failed: ':'Save failed: ')+(err.message||String(err));
   }finally{
-    btn.textContent=editingQuestionId?'Update Question':'Save Question to Supabase';
+    btn.textContent=editingQuestionId?'Update Question':'Save Question';
     btn.disabled=!coachFile&&!editingQuestionId;
   }
 };
@@ -2802,6 +2814,7 @@ function shareButtons({displayName,username,tempPassword,app,contactEmail,contac
   return `<span class="shareActions"><button class="btn smallBtn" type="button" data-copy-login="${escapeHtml(username)}">Copy</button>${email}${text}</span>`;
 }
 function syncPlayerAccounts(){
+  $('coachWelcome').classList.toggle('hidden',!!currentUser);
   const panel=$('playerAccountsPanel');if(!panel)return;
   const guide=$('playSetupGuide');
   if(!currentUser||!isStaffRole(currentRole)){panel.classList.add('hidden');guide?.classList.add('hidden');return}
