@@ -1148,11 +1148,17 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
   </div>
 
   <section id="coachView" class="hidden">
+<div class="card hidden" id="repTools" style="margin-bottom:16px">
+<div class="sectionLabel">Pigskin Data · Sales</div>
+<h2 id="repTeam">Pigskin Demo Program</h2>
+<p class="muted">Run a practice with the sample plays or invite a coach to set up a separate school program.</p>
+<div class="toolbar"><button type="button" class="btn primary" id="repPractice">Run demo</button><button type="button" class="btn" id="repInvite">Invite coach</button></div>
+<div class="saveState" role="status" id="repStatus"></div></div>
 <nav id="coachSteps" aria-label="Program setup"></nav>
 <div class="card" id="coachWelcome" style="margin-bottom:18px">
 <div class="sectionLabel">Coach &amp; Admin</div>
 <h2>Set up your program</h2>
-<p class="muted">Pigskin Data admins can invite a head coach. Program owners and admins can upload the roster, set team colours and add a logo. Coaches can build training sections and review QB stats.</p>
+<p class="muted">Pigskin Data admins and sales reps can sign in with their work email to run demos and invite head coaches. Program owners and admins can upload the roster, set team colours and add a logo. Coaches can build training sections and review QB stats.</p>
 <button type="button" id="coachLogin" class="btn primary" style="margin-top:12px">Sign in with email</button>
 </div>
 <div id="coachUsagePanel" class="card hidden" style="margin-bottom:20px">
@@ -1182,7 +1188,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <div id="playerAccountsList"></div>
 </div>
 <div id="inviteCoachPanel" class="card hidden" style="margin-bottom:20px">
-<div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>Invite Coach</h2><p class="muted">Create a new program for its head coach. Choose the access term, create the link, then copy it and share it privately with that coach. The coach can set team colours, add players and build practice sections in Coach &amp; Admin.</p></div></div>
+<div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>Invite Coach</h2><p class="muted">Create a new program for its head coach. Choose the access term and create the invite. Open the draft and send it to the coach from your email app. The coach can set team colours, add players and build practice sections in Coach &amp; Admin.</p></div></div>
 <div class="coachMetaGrid">
 <div class="field"><label>Program name</label><input id="inviteProgramName" type="text" placeholder="Program name" /></div>
 <div class="field"><label>Coach name</label><input id="inviteCoachName" type="text" placeholder="Coach name" /></div>
@@ -1193,7 +1199,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <div class="saveState" id="inviteCoachStatus" role="status"></div>
 <div id="inviteCoachResult" class="hidden">
 <div class="field"><label>Invite link</label><input id="inviteCoachLink" type="text" readonly /></div>
-<button class="btn" id="inviteCoachCopy" type="button">Copy invite link</button>
+<a class="btn primary" id="repEmail">Open email draft</a> <button class="btn" id="inviteCoachCopy" type="button">Copy invite link</button>
 <p class="fine">Send this link to the coach. It expires per account settings — invite again for a fresh link.</p>
 </div>
 </div>
@@ -1551,6 +1557,29 @@ let currentOrganizationId=null;
 let currentRole=null;
 let currentPlayerIdentity=null;
 let currentIsPigskinAdmin=false;
+let salesDemoOrg=null;
+function resetSales(){
+ salesDemoOrg=null;
+ $('repTools').classList.add('hidden');$('inviteCoachPanel').classList.add('hidden');
+ $('repStatus').textContent='';clearInviteLink();
+ for(const id of ['inviteCoachName','inviteCoachEmail','inviteProgramName'])$(id).value='';
+}
+$('repInvite').onclick=()=>{$('inviteCoachPanel').scrollIntoView({block:'start'});$('inviteProgramName').focus({preventScroll:true})};
+$('repPractice').onclick=async()=>{
+ const msg=$('repStatus'),scope=scopeRevision;
+ if(!currentUser||!salesDemoOrg||salesDemoOrg!==currentOrganizationId)return;
+ msg.textContent='Loading demo plays…';
+ try{
+ await loadQuestionsFromSupabase();
+ if(scope!==scopeRevision)return;
+ const pool=questions.filter(q=>q.organizationId===salesDemoOrg&&playableQuestion(q)&&['practice','both'].includes(q.availability));
+ if(!pool.length){msg.textContent='No published practice plays in the demo program.';return}
+ const qb=staffProfile();if(!qb)return;
+ $('practiceSection').value=pool.some(q=>q.readType==='conflict')?'conflict':'read';
+ $('practiceUnit').value='';updatePracticeSection();completeProfileSelection(qb,'practice');
+ show('playView');msg.textContent='';$('startGame').scrollIntoView({block:'center'});
+ }catch(e){msg.textContent='Could not load demo plays. Please try again.'}
+};
 let demoOrganizationId=null;
 let demoOrganizationName='';
 let adminPrograms=[];
@@ -1578,7 +1607,7 @@ let brandRevision=0,scopeRevision=0,activeScope='',bankRequest=0,authRevision=0;
 function resetScope(){
  const key=JSON.stringify([currentUser?.id,currentOrganizationId,isDemoMode()]);
  if(key===activeScope)return;
- activeScope=key;scopeRevision++;bankRequest++;
+ activeScope=key;scopeRevision++;bankRequest++;resetSales();
  for(const id of ['practiceSnapIntro','liveSnapIntro']){const label=$(id).querySelector('span');if(label){label.textContent='';label.style.borderBottom=''}}
  clearRosterDraft();clearInviteLink();
  $('brandScope').textContent='';$('brandLogoFile').value='';$('programBrandingPanel').classList.add('hidden');
@@ -2880,12 +2909,18 @@ async function setProgramAccess(organization_id,operation,months){
 async function syncInviteCoach(){
   const panel=$('inviteCoachPanel');if(!panel)return;
   const accessPanel=$('programAccessPanel');
-  if(!currentUser){currentIsPigskinAdmin=false;panel.classList.add('hidden');accessPanel?.classList.add('hidden');return}
+  if(!currentUser){resetSales();currentIsPigskinAdmin=false;panel.classList.add('hidden');accessPanel?.classList.add('hidden');return}
   const userId=currentUser.id;
   const {data,error}=await sb.from('pigskin_admins').select('user_id').eq('user_id',userId).maybeSingle();
   if(currentUser?.id!==userId)return;
   currentIsPigskinAdmin=!error&&!!data;
-  panel.classList.toggle('hidden',!currentIsPigskinAdmin);
+  const scope=scopeRevision;
+  const {data:rep,error:repError}=await sb.from('qb_sales_invites').select('demo_org_id').eq('user_id',userId).maybeSingle();
+  if(currentUser?.id!==userId||scope!==scopeRevision)return;
+  const allowed=!repError&&!!rep?.demo_org_id&&currentMemberships.some(m=>m.organization_id===rep.demo_org_id&&m.role==='coach');
+  salesDemoOrg=allowed?rep.demo_org_id:currentIsPigskinAdmin&&currentOrganization()?.name==='Pigskin Demo Program'?currentOrganizationId:null;
+  $('repTools').classList.toggle('hidden',!salesDemoOrg||salesDemoOrg!==currentOrganizationId);
+  panel.classList.toggle('hidden',!currentIsPigskinAdmin&&!allowed);
   accessPanel?.classList.toggle('hidden',!currentIsPigskinAdmin);
   if(currentIsPigskinAdmin){loadProgramAccess();loadDemoPrograms()}
 }
@@ -2989,6 +3024,7 @@ $('demoOpenBtn').onclick=()=>openDemo();
 $('demoExitBtn').onclick=()=>exitDemo();
 $('demoBannerExit').onclick=()=>exitDemo();
 $('inviteCoachBtn').onclick=async()=>{
+  const inviteScope=scopeRevision;
   const program_name=$('inviteProgramName').value.trim();
   const coach_name=$('inviteCoachName').value.trim();
   const coach_email=$('inviteCoachEmail').value.trim();
@@ -2997,12 +3033,15 @@ $('inviteCoachBtn').onclick=async()=>{
   const btn=$('inviteCoachBtn');btn.disabled=true;btn.textContent='Creating invite…';
   $('inviteCoachStatus').textContent='Creating program and invite…';
   try{
-    const data=await callProvisionFunction({action:'invite_coach',program_name,coach_name,coach_email,access_term_months:+$('inviteAccessTerm').value});
+    const data=await callProvisionFunction({action:'invite_coach',delivery:'email_draft',program_name,coach_name,coach_email,access_term_months:+$('inviteAccessTerm').value});
+    if(inviteScope!==scopeRevision||coach_email!==$('inviteCoachEmail').value.trim()||program_name!==$('inviteProgramName').value.trim()||coach_name!==$('inviteCoachName').value.trim())return;
     if(!data?.invite_link)throw new Error('The invite was created without a link. Try again.');
     $('inviteCoachLink').value=data.invite_link;
     $('inviteCoachResult').classList.remove('hidden');
-    $('inviteCoachStatus').textContent='Invite ready for '+coach_name+' at '+program_name+'. Copy the link below and share it only with '+coach_email+'.';
-    loadProgramAccess();
+    const action=data.sign_in_only?'Sign in with your existing account':'Use this one-time link to set your password';
+    $('repEmail').href=composeCoachDraft(coach_email,coach_name,program_name,action,data.invite_link);
+    $('inviteCoachStatus').textContent='Ready for '+coach_email+'. Open the draft and press Send, or copy the link and share it privately. '+(data.sign_in_only?'This coach already has a login.':'The setup link is for this coach only.');
+    if(currentIsPigskinAdmin)loadProgramAccess();
   }catch(err){
     $('inviteCoachStatus').textContent=err.message||String(err);
   }finally{
@@ -3060,7 +3099,13 @@ function refreshRosterPreview(){
 function clearRosterDraft(){
  $('rosterPaste').value='';$('rosterCsv').value='';$('credentialsSheet').replaceChildren();$('rosterReview').textContent='';$('provisionRosterBtn').disabled=true;$('playerAccountsStatus').textContent='';
 }
+function composeCoachDraft(email,name,program,action,url){
+ const subject='Pigskin Data QB Recognition | '+program;
+ const body='Hi '+name+',\n\nYour QB Recognition program for '+program+' is ready. '+action+' with '+email+'.\n\n'+url+'\n\nOpen Coach & Admin, choose Team roster, then upload your CSV or paste the roster. Review the names and jersey numbers, create player accounts and share each login privately. You can also set your team colours and logo in Team branding.\n\nPigskin Data';
+ return 'mailto:'+encodeURIComponent(email).replace('%40','@')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+}
 function clearInviteLink(){
+ $('repEmail').removeAttribute('href');
  $('inviteCoachResult').classList.add('hidden');$('inviteCoachLink').value='';$('inviteCoachStatus').textContent='';
 }
 $('rosterPaste').oninput=refreshRosterPreview;
