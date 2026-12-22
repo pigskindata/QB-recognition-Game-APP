@@ -1064,6 +1064,15 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
  #coachView input:not([type=checkbox]),#coachView select,#coachView textarea{max-width:100%;font-size:16px}
  #coachView .field{min-width:0}
 }
+
+.helmetProfile{position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 28%,var(--brand-primary-mid),var(--brand-primary-deep) 62%,#07090c);padding:18px 12px 10px}
+.helmetProfile svg{width:min(92%,300px);height:auto;filter:drop-shadow(0 16px 18px rgba(0,0,0,.45))}
+.helmetShell{fill:var(--brand-primary);stroke:rgba(255,255,255,.28);stroke-width:2}
+.helmetShade{fill:rgba(255,255,255,.13)}
+.helmetMask{fill:none;stroke:var(--brand-accent);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.helmetEar{fill:var(--brand-primary-deep);stroke:var(--brand-accent);stroke-width:3}
+.helmetName{fill:#fff;font:1000 25px Arial,sans-serif;letter-spacing:.5px;text-transform:uppercase;paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:4px}
+.helmetNumber{fill:var(--brand-accent);font:1000 34px Arial,sans-serif;paint-order:stroke;stroke:rgba(0,0,0,.4);stroke-width:4px}
 </style>
 </head>
 <body>
@@ -2091,6 +2100,12 @@ async function saveProfileResult({profileId,questionId,mode,correct,time,points,
   return true;
 }
 
+
+function helmetProfileArt(qb){
+ const name=escapeHtml(String(qb.name||'Player').toUpperCase());
+ const number=escapeHtml(qb.number?('#'+qb.number):'');
+ return `<div class="profilePhoto helmetProfile" role="img" aria-label="${name} team helmet"><svg viewBox="0 0 340 260" aria-hidden="true"><path class="helmetShell" d="M58 188c-8-72 28-145 104-158 70-12 132 35 143 101l4 35H190c-31 0-48 12-58 31l-8 15H67c-5 0-8-10-9-24Z"/><path class="helmetShade" d="M83 172c-2-57 28-112 88-124 43-8 84 12 106 48-35-24-78-30-116-14-40 17-64 50-78 90Z"/><path class="helmetMask" d="M286 132h38M300 132v48M286 180h48M250 180h84M250 180l-18 34h76"/><circle class="helmetEar" cx="170" cy="151" r="17"/><text class="helmetName" x="170" y="104" text-anchor="middle" textLength="205" lengthAdjust="spacingAndGlyphs">${name}</text><text class="helmetNumber" x="170" y="205" text-anchor="middle">${number}</text></svg></div>`;
+}
 function pCard(qb,stats,mode,selected){
   const acc=stats.snaps?Math.round(stats.both/stats.snaps*100):0;
   const avg=stats.snaps?(stats.totalTime/stats.snaps).toFixed(2):'—';
@@ -2101,7 +2116,7 @@ function pCard(qb,stats,mode,selected){
   const sessionMatch=currentUser?.id===qb.id;
   const locked=!sessionMatch;
   const accessBadge=sessionMatch?'<span class="accessBadge">SIGNED IN</span>':qb.enabled===false?'<span class="accessBadge">DISABLED</span>':'';
-  const photo=qb.photo?`<img class="profilePhoto" src="${qb.photo}" alt="${escapeHtml(qb.name)}">`:`<div class="profilePhoto profileInitials">${escapeHtml(initialsFor(qb.name))}</div>`;
+  const photo=qb.photo?`<img class="profilePhoto" src="${qb.photo}" alt="${escapeHtml(qb.name)}">`:helmetProfileArt(qb);
   return `<button class="profileCard ${selected?'selected':''} ${qb.demo?'demoProfile':''} ${locked?'lockedProfile':''} ${sessionMatch?'activeAccess':''}" data-profile="${qb.id}" data-mode="${mode}">
     ${demoBadge}${accessBadge}
     ${photo}
