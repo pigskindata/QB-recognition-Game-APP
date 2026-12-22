@@ -1647,7 +1647,7 @@ if(shell)shell.setAttribute('aria-label',org?.name?org.name+' logo':'Pigskin Dat
 if(img&&fallback){
 if(org?.brand_logo_path?.startsWith(org.id+'/branding/')&&currentUser){
 try{
-const {data,error}=await sb.storage.from(QB_IMAGE_BUCKET).createSignedUrl(org.brand_logo_path,3600);
+let data=null,error=null;for(const b of [QB_IMAGE_BUCKET,'qb-id-images','ol-id-images','def-id-images']){const r=await sb.storage.from(b).createSignedUrl(org.brand_logo_path,3600);if(!r.error&&r.data?.signedUrl){data=r.data;error=null;break}error=r.error}
 if(rev!==brandRevision||org.id!==currentOrganizationId)return;
 if(!error&&data?.signedUrl){img.src=data.signedUrl;img.classList.remove('hidden');fallback.classList.add('hidden');document.querySelectorAll('.gameLogoImage').forEach(g=>{g.src=data.signedUrl});return}
 }catch(e){console.warn('Program logo could not load:',e)}
@@ -1656,6 +1656,29 @@ if(rev!==brandRevision)return;
 img.removeAttribute('src');img.classList.add('hidden');fallback.classList.remove('hidden');setDefaultBrandLogos();
 }
 }
+
+let portalTeamBrand=null;
+function applyPortalTeamBrand(){
+  if(!portalTeamBrand)return;
+  const primary=validBrandColor(portalTeamBrand.primary_color,DEFAULT_BRAND.primary);
+  const accent=validBrandColor(portalTeamBrand.accent_color,DEFAULT_BRAND.accent);
+  const root=document.documentElement.style;
+  root.setProperty('--brand-primary',primary);root.setProperty('--brand-primary-2',shadeBrandColor(primary,14));root.setProperty('--brand-primary-deep',shadeBrandColor(primary,-32));root.setProperty('--brand-primary-mid',shadeBrandColor(primary,22));root.setProperty('--brand-accent',accent);root.setProperty('--brand-accent-soft',shadeBrandColor(accent,16));root.setProperty('--accent',accent);
+  const sub=$('brandSub');if(sub&&portalTeamBrand.name)sub.textContent=String(portalTeamBrand.name).slice(0,80);
+  if(typeof portalTeamBrand.logo_data==='string'&&portalTeamBrand.logo_data.startsWith('data:image/')){
+    const img=$('brandLogoImage'),fallback=$('brandLogoFallback');
+    if(img&&fallback){img.src=portalTeamBrand.logo_data;img.classList.remove('hidden');fallback.classList.add('hidden');document.querySelectorAll('.gameLogoImage').forEach(g=>{g.src=portalTeamBrand.logo_data});}
+  }
+}
+window.addEventListener('message',event=>{
+  if(event.origin!=='https://teams.pigskindata.com')return;
+  const msg=event.data;
+  if(!msg||msg.type!=='pigskin-team-init'||msg.app!=='qb'||!msg.team)return;
+  portalTeamBrand=msg.team;
+  applyPortalTeamBrand();
+  event.source?.postMessage({type:'pigskin-team-ready',app:'qb'},event.origin);
+});
+if(window.parent!==window){try{window.parent.postMessage({type:'pigskin-team-ready',app:'qb'},'https://teams.pigskindata.com')}catch(e){}}
 function syncProgramBranding(){
 const panel=$('programBrandingPanel');if(!panel)return;
 const org=currentOrganization();
@@ -1802,7 +1825,7 @@ async function loadAccountContext(){
   const roleRank={owner:0,admin:1,coach:2,viewer:3};
   const sortedMemberships=[...currentMemberships].sort((a,b)=>(roleRank[a.role]??9)-(roleRank[b.role]??9));
   let orgId=null;
-  if(previousUser===currentUser.id&&previousOrg&&currentMemberships.some(m=>m.organization_id===previousOrg))orgId=previousOrg;
+  const requestedTeam=new URLSearchParams(location.search).get('team');if(requestedTeam&&(currentMemberships.some(m=>m.organization_id===requestedTeam)||identities.some(i=>i.organization_id===requestedTeam)))orgId=requestedTeam;else if(previousUser===currentUser.id&&previousOrg&&currentMemberships.some(m=>m.organization_id===previousOrg))orgId=previousOrg;
   else if(identities.length)orgId=(identities.find(i=>currentMemberships.some(m=>m.organization_id===i.organization_id))||identities[0]).organization_id;
   else if(sortedMemberships.length)orgId=sortedMemberships[0].organization_id;
   // Pigskin-admin demo: an admin with no staff membership in any program
@@ -1827,7 +1850,7 @@ async function loadAccountContext(){
   currentOrganizationId=orgId;
   currentRole=(currentIsPigskinAdmin&&demoOrganizationId)?'admin':currentMemberships.find(m=>m.organization_id===orgId)?.role||null;
   currentPlayerIdentity=identities.find(i=>i.organization_id===orgId)||null;
-  resetScope();await applyBranding(currentOrganization());
+  resetScope();await applyBranding(currentOrganization());applyPortalTeamBrand();
   await loadPlayerProfiles();
   return session;
 }
@@ -3209,7 +3232,7 @@ async function setPlayerEnabled(username,enabled){
 $('provisionRosterBtn').onclick=provisionRoster;
 $('playerAccountsRefresh').onclick=loadPlayerAccounts;
 $('playerAccountsApp').onchange=()=>{clearRosterDraft();$('credentialsSheet').innerHTML='';loadPlayerAccounts()};
-$('playerAccountsOrg').onchange=async()=>{clearRosterDraft();currentOrganizationId=$('playerAccountsOrg').value;currentRole=currentMemberships.find(m=>m.organization_id===currentOrganizationId)?.role||null;currentPlayerIdentity=null;resetScope();await applyBranding(currentOrganization());syncProgramBranding();await loadPlayerProfiles();await loadQuestionsFromSupabase();await loadProfileStatsFromSupabase();loadCoachUsage();loadPlayerAccounts()};
+$('playerAccountsOrg').onchange=async()=>{clearRosterDraft();currentOrganizationId=$('playerAccountsOrg').value;currentRole=currentMemberships.find(m=>m.organization_id===currentOrganizationId)?.role||null;currentPlayerIdentity=null;resetScope();await applyBranding(currentOrganization());applyPortalTeamBrand();syncProgramBranding();await loadPlayerProfiles();await loadQuestionsFromSupabase();await loadProfileStatsFromSupabase();loadCoachUsage();loadPlayerAccounts()};
 document.addEventListener('click',async e=>{
   const copyBtn=e.target.closest('[data-copy-login]');
   if(copyBtn){
