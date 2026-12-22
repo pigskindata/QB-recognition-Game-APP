@@ -1121,7 +1121,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
   </div>
 </div>
 <div class="app">
-  <div id="demoBanner" class="hidden" style="background:#F5B921;color:#0B1F3A;font-weight:700;padding:10px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><span id="demoBannerText">ADMIN DEMO</span><button class="btn" id="demoBannerExit" type="button" style="background:#0B1F3A;color:#fff">Exit demo</button></div>
+  <div id="demoBanner" class="hidden" style="background:#F5B921;color:#0B1F3A;font-weight:700;padding:10px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><span id="demoBannerText">PIGSKIN ADMIN ACCESS</span><button class="btn" id="demoBannerExit" type="button" style="background:#0B1F3A;color:#fff">Close program</button></div>
   <div class="topbar">
     <div class="brand">
       <div class="brandLockup">
@@ -1209,12 +1209,12 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <div class="saveState" id="programAccessStatus" role="status"></div>
 </div>
 <div id="adminDemoPanel" class="card hidden" style="margin-bottom:20px">
-<div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>Admin Demo</h2><p class="muted">Open a program exactly as its coach sees it. You can view its question bank and set up new plays in it. Demo practice reps are never saved to the program, and player accounts stay the coach's job.</p></div></div>
+<div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>Admin Access</h2><p class="muted">Open any program and use any player account in it. Results save to the selected player and program.</p></div></div>
 <div class="coachMetaGrid">
 <div class="field"><label>Program</label><select id="demoProgramSelect"></select></div>
 </div>
-<button class="btn primary" id="demoOpenBtn" type="button">Demo This Program</button>
-<button class="btn" id="demoExitBtn" type="button">Exit Demo</button>
+<button class="btn primary" id="demoOpenBtn" type="button">Open Program</button>
+<button class="btn" id="demoExitBtn" type="button">Close Program</button>
 <div class="saveState" id="demoStatus" role="status"></div>
 </div>
 <div id="programBrandingPanel" class="card hidden" style="margin-bottom:20px">
@@ -1583,7 +1583,8 @@ $('repPractice').onclick=async()=>{
 let demoOrganizationId=null;
 let demoOrganizationName='';
 let adminPrograms=[];
-function isDemoMode(){return currentIsPigskinAdmin&&!!demoOrganizationId}
+function isDemoMode(){return false} // Pigskin admins have full access; demoOrganizationId is the admin-selected program.
+function isAdminAccessMode(){return currentIsPigskinAdmin&&!!demoOrganizationId}
 let QB_PROFILES=[];
 let selectedPracticeQB=null, selectedJoinQB=null;
 let pendingAccountMode='practice';
@@ -1707,7 +1708,7 @@ $('programBrandingStatus').textContent=org.brand_logo_path?'Current logo set. Ch
 }
 
 function staffProfile(){if(!currentUser||!isStaffRole(currentRole))return null;return {id:currentUser.id,userId:currentUser.id,identityId:null,username:'',name:currentProfile?.display_name||currentUser.email||'Coach',number:'STAFF',classYear:currentRole?currentRole[0].toUpperCase()+currentRole.slice(1):'Staff',position:'Staff',photo:'',demo:true,enabled:true,mustChange:false,contactEmail:'',contactPhone:''}}
-function identityToProfile(row){return {id:row.user_id,userId:row.user_id,identityId:row.id,username:row.username||'',name:row.display_name||'Player',number:row.jersey_number||'',classYear:row.class_year||'',position:row.position||'QB',photo:'',demo:false,enabled:row.enabled!==false,mustChange:!!row.must_change_password,contactEmail:row.contact_email||'',contactPhone:row.contact_phone||''}}
+function identityToProfile(row){return {id:row.user_id,userId:row.user_id,identityId:row.id,organizationId:row.organization_id,username:row.username||'',name:row.display_name||'Player',number:row.jersey_number||'',classYear:row.class_year||'',position:row.position||'QB',photo:'',demo:false,enabled:row.enabled!==false,mustChange:!!row.must_change_password,contactEmail:row.contact_email||'',contactPhone:row.contact_phone||''}}
 
 const STORE_Q='qb_conflict_questions_v1', STORE_L='qb_conflict_leaderboard_v1';
 const STORE_P='qb_conflict_profiles_v3';
@@ -1736,12 +1737,12 @@ function renderPlayerAccess(){
 
 function completeProfileSelection(qb,mode){
   if(!qb)return;
-  if(qb.mustChange){openRequiredPasswordChange(qb,mode);return}
+  if(qb.mustChange&&qb.id===currentUser.id&&!currentIsPigskinAdmin){openRequiredPasswordChange(qb,mode);return}
   if(mode==='practice'){
     selectedPracticeQB=qb.id;
     $('playerName').value=qb.name;
     const photo=qb.photo?`<img src="${qb.photo}">`:`<div class="profileInitials" style="width:54px;height:54px;border-radius:10px;font-size:20px">${escapeHtml(initialsFor(qb.name))}</div>`;
-    $('practiceSelected').innerHTML=`<div class="selectedQB">${photo}<div><strong>${qb.number?`#${escapeHtml(qb.number)} `:''}${escapeHtml(qb.name)}</strong><span class="muted">${qb.demo?'Staff account':'Signed-in profile'} · results save to your account</span></div></div>`;
+    $('practiceSelected').innerHTML=`<div class="selectedQB">${photo}<div><strong>${qb.number?`#${escapeHtml(qb.number)} `:''}${escapeHtml(qb.name)}</strong><span class="muted">${qb.demo?'Staff account':currentIsPigskinAdmin&&qb.id!==currentUser.id?'Pigskin admin using player account':'Signed-in profile'} · results save to this player</span></div></div>`;
   }else if(mode==='join'){
     selectedJoinQB=qb.id;
     $('joinName').value=qb.name;
@@ -1853,6 +1854,17 @@ async function loadAccountContext(){
     if(request!==authRevision)return null;
     currentIsPigskinAdmin=!adminRes.error&&!!adminRes.data;
   }catch(e){currentIsPigskinAdmin=false}
+  if(currentIsPigskinAdmin){
+    const allOrgRes=await sb.from('organizations').select('id,name,access_status,access_term_months,access_started_at,access_expires_at,brand_primary,brand_accent,brand_logo_path,merged_into_id').order('name',{ascending:true});
+    if(!allOrgRes.error&&allOrgRes.data?.length)currentOrganizations=allOrgRes.data.filter(o=>!o.merged_into_id);
+    else {const fallbackOrgRes=await sb.from('organizations').select('id,name,access_status,access_term_months,access_started_at,access_expires_at,brand_primary,brand_accent,brand_logo_path').order('name',{ascending:true});if(!fallbackOrgRes.error)currentOrganizations=fallbackOrgRes.data||[]}
+    const adminRequested=requestedTeam&&currentOrganizations.some(o=>o.id===requestedTeam)?requestedTeam:null;
+    if(adminRequested)demoOrganizationId=adminRequested;
+    if(demoOrganizationId&&currentOrganizations.some(o=>o.id===demoOrganizationId))orgId=demoOrganizationId;
+    else if(orgId&&currentOrganizations.some(o=>o.id===orgId))demoOrganizationId=orgId;
+    else if(currentOrganizations.length){orgId=currentOrganizations[0].id;demoOrganizationId=orgId}
+    demoOrganizationName=currentOrganizations.find(o=>o.id===orgId)?.name||'';
+  }
   if(currentIsPigskinAdmin&&demoOrganizationId){
     const demoOrgRes=await sb.from('organizations').select('id,name,access_status,access_term_months,access_started_at,access_expires_at,brand_primary,brand_accent,brand_logo_path').eq('id',demoOrganizationId).maybeSingle();
     if(!demoOrgRes.error&&demoOrgRes.data){
@@ -1863,7 +1875,7 @@ async function loadAccountContext(){
   }
   if(request!==authRevision)return null;
   currentOrganizationId=orgId;
-  currentRole=(currentIsPigskinAdmin&&demoOrganizationId)?'admin':currentMemberships.find(m=>m.organization_id===orgId)?.role||null;
+  currentRole=currentIsPigskinAdmin?'admin':currentMemberships.find(m=>m.organization_id===orgId)?.role||null;
   currentPlayerIdentity=identities.find(i=>i.organization_id===orgId)||null;
   resetScope();await applyBranding(currentOrganization());applyPortalTeamBrand();
   await loadPlayerProfiles();
@@ -2032,14 +2044,14 @@ async function saveProfileResult({profileId,questionId,mode,correct,time,points,
   let error=null;
   if(!currentUser||!currentOrganizationId){
     error=new Error('Sign in before saving results.');
-  }else if(profileId!==currentUser.id){
+  }else if(profileId!==currentUser.id&&!currentIsPigskinAdmin){
     error=new Error('Results can only save to your signed-in account.');
-  }else if(qb&&qb.enabled===false){
+  }else if(qb&&qb.enabled===false&&!currentIsPigskinAdmin){
     error=new Error('This player account is deactivated.');
   }else{
     const res=await sb.from('qb_results').insert({
       organization_id:currentOrganizationId,
-      player_user_id:currentUser.id,
+      player_user_id:profileId,
       player_display_name:qb?.name||currentDisplayName(),
       session_id:clean.sessionId,
       question_id:clean.questionId,
@@ -2114,7 +2126,7 @@ function renderProfiles(){
   const all=getProfileStats();
   const qbs=QB_PROFILES.filter(q=>!q.demo);
   const demos=QB_PROFILES.filter(q=>q.demo);
-  const empty=!currentUser?'<p class="muted">Sign in to load your program profiles.</p>':currentIsPigskinAdmin&&!currentOrganizationId?'<p class="muted">Pigskin admin account — practice profiles belong to a program. Use Invite Coach or Program Access in Coach view.</p>':!currentOrganizationId?'<p class="muted">Your account is signed in, but it is not attached to a program yet.</p>':'<p class="muted">No player profiles yet. Add players in Player Accounts.</p>';
+  const empty=!currentUser?'<p class="muted">Sign in to load your program profiles.</p>':currentIsPigskinAdmin&&!currentOrganizationId?'<p class="muted">Pigskin admin account — open any program in Admin Access to use its player accounts.</p>':!currentOrganizationId?'<p class="muted">Your account is signed in, but it is not attached to a program yet.</p>':'<p class="muted">No player profiles yet. Add players in Player Accounts.</p>';
   const renderGrid=(mode,selectedId)=>{
     if(!qbs.length&&!demos.length)return empty;
     return qbs.map(q=>pCard(q,all[q.id]||profileStat(q.id),mode,selectedId===q.id)).join('')+
@@ -2130,9 +2142,9 @@ document.addEventListener('click',e=>{
   const id=b.dataset.profile,mode=b.dataset.mode,qb=profileById(id);
   if(!qb||mode==='view')return;
   if(!currentUser){openAccountLogin(mode);return}
-  if(qb.id!==currentUser.id){alert('You can only play under your signed-in account.');return}
-  if(qb.enabled===false){openDeactivatedAccount();return}
-  if(qb.mustChange){openRequiredPasswordChange(qb,mode);return}
+  if(qb.id!==currentUser.id&&!currentIsPigskinAdmin){alert('You can only play under your signed-in account.');return}
+  if(qb.enabled===false&&!currentIsPigskinAdmin){openDeactivatedAccount();return}
+  if(qb.mustChange&&qb.id===currentUser.id&&!currentIsPigskinAdmin){openRequiredPasswordChange(qb,mode);return}
   completeProfileSelection(qb,mode);
 });
 
@@ -2888,7 +2900,7 @@ function syncPlayerAccounts(){
   guide?.classList.remove('hidden');
   panel.classList.remove('hidden');
   const orgSelect=$('playerAccountsOrg');
-  const staffMemberships=currentMemberships.filter(m=>isStaffRole(m.role));
+  const staffMemberships=currentIsPigskinAdmin?currentOrganizations.map(o=>({organization_id:o.id,role:'admin'})):currentMemberships.filter(m=>isStaffRole(m.role));
   orgSelect.innerHTML=staffMemberships.map(m=>{const org=currentOrganizations.find(o=>o.id===m.organization_id);return `<option value="${m.organization_id}">${escapeHtml(org?.name||m.organization_id)} · ${escapeHtml(m.role)}</option>`}).join('');
   if(currentOrganizationId)orgSelect.value=currentOrganizationId;
   orgSelect.disabled=staffMemberships.length<2;
@@ -3016,17 +3028,17 @@ function syncDemoPanel(){
   }
   if(demoOrganizationId){
     $('demoStatus').textContent=`Demoing ${demoOrganizationName||demoOrganizationId}. Plays you save go to this program.`;
-    $('demoOpenBtn').textContent='Switch Demo Program';
+    $('demoOpenBtn').textContent='Switch Program';
   }else{
-    $('demoStatus').textContent='Pick a program to demo it as its coach sees it.';
-    $('demoOpenBtn').textContent='Demo This Program';
+    $('demoStatus').textContent='Pick any program to open it with full Pigskin admin access.';
+    $('demoOpenBtn').textContent='Open Program';
   }
 }
 function updateDemoBanner(){
   const banner=$('demoBanner');if(!banner)return;
-  const demo=isDemoMode();
+  const demo=isAdminAccessMode();
   banner.classList.toggle('hidden',!demo);
-  if(demo)$('demoBannerText').textContent=`ADMIN DEMO — viewing ${demoOrganizationName||'this program'} as its coach sees it · plays you save go to ${demoOrganizationName||'this program'} · practice reps are NOT saved`;
+  if(demo)$('demoBannerText').textContent=`PIGSKIN ADMIN ACCESS — viewing ${demoOrganizationName||'this program'} as its coach sees it · plays you save go to ${demoOrganizationName||'this program'} · practice reps are NOT saved`;
 }
 async function loadDemoPrograms(){
   const select=$('demoProgramSelect');if(!select||!currentIsPigskinAdmin)return;
@@ -3045,18 +3057,18 @@ async function openDemo(){
   if(!id){$('demoStatus').textContent='Pick a program first.';return}
   demoOrganizationId=id;
   demoOrganizationName=adminPrograms.find(p=>p.id===id)?.name||id;
-  $('demoStatus').textContent='Opening demo…';
+  $('demoStatus').textContent='Opening program…';
   await refreshAuth();
   await loadQuestionsFromSupabase();
   syncDemoPanel();updateDemoBanner();
-  $('demoStatus').textContent=`Demoing ${demoOrganizationName}. Plays you save go to this program.`;
+  $('demoStatus').textContent=`Admin access open for ${demoOrganizationName}. Every player account is available.`;
 }
 async function exitDemo(){
   demoOrganizationId=null;demoOrganizationName='';
   await refreshAuth();
   await loadQuestionsFromSupabase();
   syncDemoPanel();updateDemoBanner();
-  if($('demoStatus'))$('demoStatus').textContent='Demo closed. Pick a program to demo it again.';
+  if($('demoStatus'))$('demoStatus').textContent='Program closed. Pick any program to open it again.';
 }
 $('demoOpenBtn').onclick=()=>openDemo();
 $('demoExitBtn').onclick=()=>exitDemo();
@@ -3156,7 +3168,7 @@ $('rosterCsv').onchange=async e=>{
 $('inviteCoachPanel').addEventListener('input',clearInviteLink);
 function setupSteps(){
  const nav=$('coachSteps');nav.replaceChildren();
- for(const [id,title] of [['inviteCoachPanel','Invite coach'],['programAccessPanel','Program access'],['programBrandingPanel','Team branding'],['playerAccountsPanel','Team roster'],['playSetupGuide','Build sections'],['coachUsagePanel','QB stats'],['adminDemoPanel','Demo']]){
+ for(const [id,title] of [['inviteCoachPanel','Invite coach'],['programAccessPanel','Program access'],['programBrandingPanel','Team branding'],['playerAccountsPanel','Team roster'],['playSetupGuide','Build sections'],['coachUsagePanel','QB stats'],['adminDemoPanel','Admin Access']]){
   const el=$(id);if(!el||el.classList.contains('hidden'))continue;
   const btn=document.createElement('button');btn.type='button';btn.className='btn'+(nav.childElementCount?'':' primary');btn.textContent=title;
   btn.onclick=()=>el.scrollIntoView({block:'start'});nav.append(btn);
@@ -3247,7 +3259,7 @@ async function setPlayerEnabled(username,enabled){
 $('provisionRosterBtn').onclick=provisionRoster;
 $('playerAccountsRefresh').onclick=loadPlayerAccounts;
 $('playerAccountsApp').onchange=()=>{clearRosterDraft();$('credentialsSheet').innerHTML='';loadPlayerAccounts()};
-$('playerAccountsOrg').onchange=async()=>{clearRosterDraft();currentOrganizationId=$('playerAccountsOrg').value;currentRole=currentMemberships.find(m=>m.organization_id===currentOrganizationId)?.role||null;currentPlayerIdentity=null;resetScope();await applyBranding(currentOrganization());applyPortalTeamBrand();syncProgramBranding();await loadPlayerProfiles();await loadQuestionsFromSupabase();await loadProfileStatsFromSupabase();loadCoachUsage();loadPlayerAccounts()};
+$('playerAccountsOrg').onchange=async()=>{clearRosterDraft();currentOrganizationId=$('playerAccountsOrg').value;currentRole=currentIsPigskinAdmin?'admin':currentMemberships.find(m=>m.organization_id===currentOrganizationId)?.role||null;if(currentIsPigskinAdmin){demoOrganizationId=currentOrganizationId;demoOrganizationName=currentOrganization()?.name||''}currentPlayerIdentity=null;resetScope();await applyBranding(currentOrganization());applyPortalTeamBrand();syncProgramBranding();await loadPlayerProfiles();await loadQuestionsFromSupabase();await loadProfileStatsFromSupabase();loadCoachUsage();loadPlayerAccounts()};
 document.addEventListener('click',async e=>{
   const copyBtn=e.target.closest('[data-copy-login]');
   if(copyBtn){
@@ -3351,14 +3363,14 @@ function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 $('startGame').onclick=async()=>{
   if(!currentUser){openAccountLogin('practice');return}
   if(programAccessPaused()){alert('Program access is paused. Contact Pigskin Data to restore access.');show('accessPausedView');return}
-  if(currentIsPigskinAdmin&&!currentOrganizationId){alert('You are signed in as a Pigskin admin. Practice needs a program player profile — use Admin Demo, Invite Coach, or Program Access in Coach view.');show('coachView');return}
+  if(currentIsPigskinAdmin&&!currentOrganizationId){alert('You are signed in as a Pigskin admin. Practice needs a program player profile — use Admin Access, Invite Coach, or Program Access in Coach view.');show('coachView');return}
   if(!currentOrganizationId){alert('Your account is signed in, but it is not attached to a program yet.');return}
   const selectedQB=profileById(selectedPracticeQB)||sessionQB()||staffProfile();
-  if(selectedQB&&selectedQB.id===currentUser.id)selectedPracticeQB=selectedQB.id;
+  if(selectedQB)selectedPracticeQB=selectedQB.id;
   if(!selectedQB){alert('Select your QB profile before starting practice.');renderProfiles();return}
-  if(selectedQB.id!==currentUser.id){alert('You can only play under your signed-in account. Select your own profile.');renderProfiles();return}
-  if(selectedQB.enabled===false){openDeactivatedAccount();return}
-  if(selectedQB.mustChange){openRequiredPasswordChange(selectedQB,'practice');return}
+  if(selectedQB.id!==currentUser.id&&!currentIsPigskinAdmin){alert('You can only play under your signed-in account. Select your own profile.');renderProfiles();return}
+  if(selectedQB.enabled===false&&!currentIsPigskinAdmin){openDeactivatedAccount();return}
+  if(selectedQB.mustChange&&selectedQB.id===currentUser.id&&!currentIsPigskinAdmin){openRequiredPasswordChange(selectedQB,'practice');return}
   const gameScope=scopeRevision;
   if(!questions.some(q=>matchesUnit(q,'practice')&&playableQuestion(q)&&['practice','both'].includes(q.availability))){alert('No published practice questions in this section.');return}
   await confirmLandscapeBeforeFirstSnap();
@@ -3631,8 +3643,8 @@ function subscribePlayerRoom(code,sessionId){return new Promise((resolve,reject)
 $('joinRoom').onclick=async()=>{
   if(!currentUser){openAccountLogin('join');return}
   const selectedQB=profileById(selectedJoinQB);
-  if(!selectedQB||selectedQB.id!==currentUser.id){alert('Sign in to your account before joining.');openAccountLogin('join');return}
-  if(selectedQB.enabled===false){openDeactivatedAccount();return}
+  if(!selectedQB||(selectedQB.id!==currentUser.id&&!currentIsPigskinAdmin)){alert('Sign in to your account before joining.');openAccountLogin('join');return}
+  if(selectedQB.enabled===false&&!currentIsPigskinAdmin){openDeactivatedAccount();return}
   if(selectedQB.mustChange){openRequiredPasswordChange(selectedQB,'join');return}
   const room=$('joinCode').value.trim().toUpperCase(),name=$('joinName').value.trim()||selectedQB.name;
   if(!room){alert('Enter the room code.');return}
