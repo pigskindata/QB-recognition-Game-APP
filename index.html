@@ -1548,7 +1548,7 @@ const SUPABASE_URL='https://oexwdevhpxakuahzadsl.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_VZwqJpdYDMvZ6XgmJcT-GQ_U4PjH3ia';
 const QB_IMAGE_BUCKET='qb-id-images';
 const PLAYER_EMAIL_DOMAIN='@players.pigskindata.com';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let currentUser=null;
 let currentProfile=null;
 let currentMemberships=[];
@@ -1658,6 +1658,20 @@ img.removeAttribute('src');img.classList.add('hidden');fallback.classList.remove
 }
 
 let portalTeamBrand=null;
+let portalAuthToken=null,portalAuthUser=null;
+async function applyPortalAuth(auth){
+  if(!auth||typeof auth.access_token!=='string'||!auth.access_token||portalAuthToken===auth.access_token||!sb||!window.supabase)return;
+  portalAuthToken=auth.access_token;
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(session?.access_token===auth.access_token){await refreshAuth();return}
+    const {data,error}=await sb.auth.getUser(auth.access_token);
+    if(error||!data?.user){portalAuthToken=null;return}
+    portalAuthUser=data.user;
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:'Bearer '+auth.access_token}}});
+    await refreshAuth();
+  }catch(e){console.warn('Portal sign-in handoff failed:',e)}
+}
 function applyPortalTeamBrand(){
   if(!portalTeamBrand)return;
   const primary=validBrandColor(portalTeamBrand.primary_color,DEFAULT_BRAND.primary);
@@ -1676,6 +1690,7 @@ window.addEventListener('message',event=>{
   if(!msg||msg.type!=='pigskin-team-init'||msg.app!=='qb'||!msg.team)return;
   portalTeamBrand=msg.team;
   applyPortalTeamBrand();
+  applyPortalAuth(msg.auth);
   event.source?.postMessage({type:'pigskin-team-ready',app:'qb'},event.origin);
 });
 if(window.parent!==window){try{window.parent.postMessage({type:'pigskin-team-ready',app:'qb'},'https://teams.pigskindata.com')}catch(e){}}
@@ -1805,10 +1820,10 @@ async function loadAccountContext(){
   const previousOrg=currentOrganizationId;
   const {data:{session}}=await sb.auth.getSession();
   if(request!==authRevision)return null;
-  currentUser=session?.user||null;
+  currentUser=session?.user||portalAuthUser||null;
   if(previousUser!==currentUser?.id){demoOrganizationId=null;demoOrganizationName='';applyBranding(null)}
   currentProfile=null;currentMemberships=[];currentOrganizations=[];currentOrganizationId=null;currentRole=null;currentPlayerIdentity=null;QB_PROFILES=[];
-  if(!currentUser){resetScope();clearPlayerSelections();await applyBranding(null);return null}
+  if(!currentUser){resetScope();clearPlayerSelections();await applyBranding(null);applyPortalTeamBrand();return null}
   const [profileRes,membershipRes,identityRes]=await Promise.all([
     sb.from('profiles').select('id,display_name').eq('id',currentUser.id).maybeSingle(),
     sb.from('org_memberships').select('organization_id,role').eq('user_id',currentUser.id),
@@ -2808,9 +2823,9 @@ async function loadCoachUsage(){
   $('coachUsageStatus').textContent='Loading usage…';$('coachUsageRows').replaceChildren();$('coachUsageSummary').textContent='';coachUsageData=null;
   try{
     const {data:{session}}=await sb.auth.getSession();
-    if(!session?.access_token)throw new Error('Coach sign-in required.');
+    const bearer=session?.access_token||portalAuthToken;if(!bearer)throw new Error('Coach sign-in required.');
     if(request!==coachUsageRequest||!currentUser)return;
-    const response=await fetch('/api/coach-usage?range='+encodeURIComponent($('coachUsageRange').value)+'&organization_id='+encodeURIComponent(currentOrganizationId),{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});
+    const response=await fetch('/api/coach-usage?range='+encodeURIComponent($('coachUsageRange').value)+'&organization_id='+encodeURIComponent(currentOrganizationId),{headers:{Authorization:'Bearer '+bearer},cache:'no-store'});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||'Usage unavailable');
     if(request!==coachUsageRequest)return;
@@ -3077,10 +3092,10 @@ $('inviteCoachCopy').onclick=async()=>{
 };
 async function callProvisionFunction(body){
   const {data:{session}}=await sb.auth.getSession();
-  if(!session?.access_token)throw new Error('Staff sign-in required.');
+  const bearer=session?.access_token||portalAuthToken;if(!bearer)throw new Error('Staff sign-in required.');
   const response=await fetch(SUPABASE_URL+'/functions/v1/provision-roster',{
     method:'POST',
-    headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
+    headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+bearer,'Content-Type':'application/json'},
     body:JSON.stringify(body)
   });
   const data=await response.json().catch(()=>({}));
