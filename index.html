@@ -1690,6 +1690,7 @@ async function applyPortalAuth(auth){
 }
 function applyPortalTeamBrand(){
   if(!portalTeamBrand)return;
+  if(portalTeamBrand.id&&currentOrganizationId&&portalTeamBrand.id!==currentOrganizationId)return;
   const primary=validBrandColor(portalTeamBrand.primary_color,DEFAULT_BRAND.primary);
   const accent=validBrandColor(portalTeamBrand.accent_color,DEFAULT_BRAND.accent);
   const root=document.documentElement.style;
@@ -2474,6 +2475,8 @@ function showExpiredLinkMessage(){
   $('newPassword').value='';
   $('confirmPassword').value='';
   $('recoveryMessage').textContent=EXPIRED_LINK_MESSAGE;
+  const ub=$('updatePasswordBtn');if(ub)ub.disabled=true;
+  if(sb)sb.auth.signOut().catch(()=>{});
   clearAuthLandingUrl();
 }
 async function enterRecoveryMode(){
@@ -3816,7 +3819,6 @@ async function lockLivePlayerAnswer(){
   showDecisionHeading($('liveJoinImage'),st.question,1.5);
   $('liveLockedOverlay').classList.remove('hidden');
   await Promise.all([
-    playerBroadcastAnswer({roundToken:st.roundToken,questionId:st.question.id,correct:st.correct,points:st.points,time:st.elapsed,picks:st.picks}),
     saveProfileResult({profileId:livePlayer.profileId,questionId:st.question.id,mode:'live',correct:st.correct,time:st.elapsed,points:st.points,roomCode:livePlayer.room,sessionId:livePlayer.sessionId})
   ]);
 }
