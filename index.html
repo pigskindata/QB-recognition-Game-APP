@@ -1524,7 +1524,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
       <h1>Game Complete</h1><p class="muted" id="finalPlayer"></p>
       <div class="scoreBig" id="finalScore">0</div>
       <div class="stats"><div class="stat"><strong id="finalAccuracy">0%</strong><span>2-for-2</span></div><div class="stat"><strong id="finalPartial">0</strong><span>One Correct</span></div><div class="stat"><strong id="finalAvg">0.0s</strong><span>Avg Time</span></div><div class="stat"><strong id="finalBestStreak">0</strong><span>Best Streak</span></div></div>
-      <h3>Practice points · last 500 snaps</h3><div class="scoreboard" id="finalBoard"></div>
+      <h3>Practice points · all snaps</h3><div class="scoreboard" id="finalBoard"></div>
       <div class="toolbar" style="margin-top:14px"><button class="btn primary" id="playAgain">Play Again</button><button class="btn" id="goCoach">Coach Setup</button></div>
     </div>
   </section>
@@ -2000,11 +2000,28 @@ async function loadProfileStatsFromSupabase(){
   if(!currentUser||!currentOrganizationId){cloudProfileStats={};renderProfiles();return}
   profileStatsLoading=true;
   try{
-    const {data,error}=await sb
-      .from('qb_results')
-      .select('player_user_id,mode,correct_count,response_time,points')
-      .eq('organization_id',currentOrganizationId);
-    if(error)throw error;
+    // Page through every result row: PostgREST caps one response at
+    // 1000 rows, so a single select silently undercounts profile
+    // stats once a school passes 1000 saved reps. Stable order
+    // (played_at, id) keeps pages from overlapping or skipping.
+    const orgId=currentOrganizationId;
+    const data=[];
+    const pageSize=1000;
+    for(let offset=0;offset<100000;offset+=pageSize){
+      const {data:page,error}=await sb
+        .from('qb_results')
+        .select('player_user_id,mode,correct_count,response_time,points')
+        .eq('organization_id',orgId)
+        .order('played_at',{ascending:true})
+        .order('id',{ascending:true})
+        .range(offset,offset+pageSize-1);
+      if(error)throw error;
+      if(!Array.isArray(page))throw new Error('Invalid stats response');
+      data.push(...page);
+      if(page.length<pageSize)break;
+      if(offset+pageSize>=100000)throw new Error('Too many results to total');
+    }
+    if(orgId!==currentOrganizationId)return;
     const agg={};
     for(const row of (data||[])){
       const id=row.player_user_id;
@@ -3635,14 +3652,27 @@ async function loadCloudBoard(){
   const scope=scopeRevision;
   if(!currentUser||!currentOrganizationId){cloudBoardCache=[];return cloudBoardCache}
   try{
-    const {data,error}=await sb
-      .from('qb_results')
-      .select('player_user_id,player_display_name,points,response_time,played_at,mode,correct_count')
-      .eq('organization_id',currentOrganizationId)
-      .eq('mode','practice')
-      .order('played_at',{ascending:false})
-      .limit(500);
-    if(error)throw error;
+    // All-season practice totals: page through every practice row
+    // (1000 per response) until exhausted — no last-500 cap.
+    const orgId=currentOrganizationId;
+    const data=[];
+    const pageSize=1000;
+    for(let offset=0;offset<100000;offset+=pageSize){
+      const {data:page,error}=await sb
+        .from('qb_results')
+        .select('player_user_id,player_display_name,points,response_time,played_at,mode,correct_count')
+        .eq('organization_id',orgId)
+        .eq('mode','practice')
+        .order('played_at',{ascending:true})
+        .order('id',{ascending:true})
+        .range(offset,offset+pageSize-1);
+      if(error)throw error;
+      if(!Array.isArray(page))throw new Error('Invalid board response');
+      data.push(...page);
+      if(page.length<pageSize)break;
+      if(offset+pageSize>=100000)throw new Error('Too many results to total');
+    }
+    if(orgId!==currentOrganizationId)return [];
     const grouped={};
     for(const r of (data||[])){
       const key=r.player_user_id;
