@@ -1079,6 +1079,15 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 .helmetPlateName span{display:block;white-space:nowrap}.helmetPlateName.long{font-size:7.6cqw}.helmetPlateRule{display:block;width:34%;height:3px;margin-top:2.2cqw;background:linear-gradient(90deg,var(--brand-accent),transparent)}
 .helmetPlateNum{flex:none;color:var(--brand-accent);font:italic 1000 15cqw/0.9 Arial,Helvetica,sans-serif;text-shadow:0 3px 0 rgba(0,0,0,.55),0 8px 22px rgba(0,0,0,.85)}
 </style>
+
+<style>
+.dualAngle{display:grid!important;grid-template-rows:32% 68%!important}
+.dualAngle>img{width:100%!important;height:100%!important;object-fit:fill!important;display:block}
+.angleLabel{position:absolute;left:10px;z-index:15;padding:4px 8px;border-radius:7px;background:rgba(0,0,0,.72);color:#fff;font-size:11px;font-weight:900;letter-spacing:.08em;pointer-events:none}
+.angleLabel.wide{top:8px}.angleLabel.endzone{top:calc(32% + 8px)}
+.dualAngle .revealFadeImg{top:32%!important;height:68%!important}
+#widePreview img{width:100%;border-radius:12px;display:block}
+</style>
 </head>
 <body>
 <div class="rotatePrompt" id="rotatePrompt"><div class="rotatePromptInner"><div class="rotateIcon">↻</div><strong>Rotate to Landscape</strong><span>The film will fill the screen when your phone is sideways.</span></div></div>
@@ -1156,7 +1165,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
       <button class="btn" id="joinTab">Join Game</button>
       <button class="btn" id="profilesTab">QB Profiles</button>
       <button class="btn" id="defenseTab" type="button" style="display:none" aria-hidden="true" tabindex="-1">Defense Intel</button>
-      <button class="btn primary" id="practiceTab">Practice</button><button class="btn" id="readProgressionTab">Read Progression</button>
+      <button class="btn primary" id="practiceTab">Conflict Defender</button><button class="btn" id="postSnapTab">Post Snap Defender Key</button><button class="btn" id="readProgressionTab">Progression Read</button>
       <button class="btn primary" id="playTab">Take-Home Practice</button>
     </div>
   </div>
@@ -1246,27 +1255,27 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <p class="muted">Every game starts the same way: upload the film still, pick the drill, click the still to place each mark, then save. Click a mark again to remove it, or use Clear Marks to start over. A play is playable only when every mark is placed, Status is Published, and Library is LIVE - current opponent. Draft holds it back.</p>
 <div class="coachMetaGrid">
 <div>
-<h3>RPO Conflict Defender</h3>
-<p class="muted">Use a still at the QB's decision point. The QB must find both conflict defenders.</p>
+<h3>Conflict Defender</h3>
+<p class="muted">Use a still at the QB's decision point. The QB must find the conflict defender with one click.</p>
 <ol>
 <li>Upload the still under Film screenshot.</li>
-<li>Set Drill / read type to RPO Conflict Defender.</li>
-<li>Click both conflict defenders to place 2 marks. Click a mark again to remove it; Clear Marks removes both.</li>
-<li>Name the play and set Offense moving to match the still.</li>
+<li>Set Drill / read type to Conflict Defender.</li>
+<li>Click the conflict defender to place 1 mark. Click it again to remove it; Clear Marks removes it.</li>
+<li>Name the play.</li>
 <li>Set Question use, Status to Published, and Library to LIVE - current opponent.</li>
-<li>Save Question, then run a test rep in Practice.</li>
+<li>Save Question, then run a test rep in Conflict Defender.</li>
 </ol>
 </div>
 <div>
-<h3>Post-Snap Defender</h3>
+<h3>Post Snap Defender Key</h3>
 <p class="muted">Use a still just after the snap, as the key defender declares. The QB keys that one defender.</p>
 <ol>
 <li>Upload the still under Film screenshot.</li>
-<li>Set Drill / read type to Post-Snap Defender.</li>
+<li>Set Drill / read type to Post Snap Defender Key.</li>
 <li>Click the one defender the QB keys to place 1 mark. Click it again to remove it, or use Clear Marks.</li>
-<li>Write the Decision heading the QB sees first, and set Offense moving to match the still.</li>
+<li>Write the Decision heading the QB sees first.</li>
 <li>Set Question use, Status to Published, and Library to LIVE - current opponent.</li>
-<li>Save Question, then run a test rep from QB Read Progression.</li>
+<li>Save Question, then run a test rep from Progression Read.</li>
 </ol>
 </div>
 <div>
@@ -1276,14 +1285,14 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <li>Upload the still under Film screenshot.</li>
 <li>Set Drill / read type to Progression Read, then set Receivers in progression before marking.</li>
 <li>Click the reads in order: 1st, 2nd, 3rd, and so on. Order matters. Click a mark again to remove it, or use Clear Marks to redo the order.</li>
-<li>Write the Decision heading the QB sees first, and set Offense moving to match the still.</li>
+<li>Write the Decision heading the QB sees first.</li>
 <li>Set Question use, Status to Published, and Library to LIVE - current opponent.</li>
-<li>Save Question, then run a test rep from QB Read Progression.</li>
+<li>Save Question, then run a test rep from Progression Read.</li>
 </ol>
 </div>
 </div>
 <h3>Want Pigskin to build it?</h3>
-<p class="muted">Send the plays instead and Pigskin will build the questions into your program. For each play, send the still, the drill (RPO Conflict Defender, Post-Snap Defender, or Progression Read), which defenders or reads to mark, the heading, and the throw direction.</p>
+<p class="muted">Send the plays instead and Pigskin will build the questions into your program. For each play, send the still, the drill (Conflict Defender, Post Snap Defender Key, or Progression Read), which defenders or reads to mark, and the heading.</p>
 <p><a class="btn primary" href="mailto:founder@pigskindata.com?subject=Build%20my%20QB%20questions">Email Pigskin</a></p>
 </div>
     <div class="grid">
@@ -1309,17 +1318,17 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
           <div class="field"><label>Opponent / Team</label><input id="qOpponent" placeholder="e.g. Opponent" /></div>
 <div class="field"><label for="unitName">Training section name</label><input id="unitName" maxlength="48" list="unitOptions" placeholder="e.g. Red Zone · Week 3"><datalist id="unitOptions"></datalist><small>Type a new name or choose an existing section. Save the question to include it in practice and live games.</small></div>
 <div class="field"><label for="unitColor">Section colour</label><input type="color" id="unitColor" value="#F5B921"><span id="sectionPreview">Team default</span></div>
-          <div class="field"><label for="qReadType">Drill / read type</label><select id="qReadType"><option value="conflict">RPO Conflict Defender</option><option value="defender">Post-Snap Defender</option><option value="progression">Progression Read</option></select></div>
-<div class="field" id="qReadCountWrap" hidden><label for="qReadCount">Receivers in progression</label><select id="qReadCount"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
+          <div class="field"><label for="qReadType">Drill / read type</label><select id="qReadType"><option value="conflict">Conflict Defender</option><option value="defender">Post Snap Defender Key</option><option value="progression">Progression Read</option></select></div>
+<div class="field" id="qReadCountWrap" hidden><label for="qReadCount">Receivers in progression</label><select id="qReadCount"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
 <div class="field" id="qHeadingWrap" hidden><label for="qReadHeading">Decision heading · first 1.5 seconds of LOOK</label><input id="qReadHeading" maxlength="160" placeholder="e.g. DICE RT · 3RD AND 6" /></div>
-<div class="field"><label for="qDirection">Offense moving</label><select id="qDirection"><option value="right">→ Right · title on left</option><option value="left">← Left · title on right</option></select></div>
-<p class="muted" id="qReadInstructions">Tag two conflict defenders.</p>
+
+<p class="muted" id="qReadInstructions">Tag the one conflict defender.</p>
 <div class="field"><label>Question use</label><select id="qAvailability"><option value="practice">Practice</option><option value="live">Live Game</option><option value="both" selected>Practice + Live</option></select></div>
           <div class="field"><label>Status</label><select id="qStatus"><option value="draft">Draft</option><option value="ready">Ready</option><option value="published" selected>Published</option></select></div>
           <div class="field"><label>Library</label><select id="qLibraryStatus"><option value="live" selected>LIVE - current opponent</option><option value="stored">STORED - archive</option></select></div>
         </div>
         <div id="editingBanner" class="editingBanner hidden"><strong>EDITING PLAY</strong><span id="editingQuestionName"></span></div>
-        <div class="field"><label>Film screenshot</label><input id="imageInput" type="file" accept="image/*" /></div>
+        <div class="field"><label>End zone angle film / picture · clicks go here</label><input id="imageInput" type="file" accept="image/*" /></div><div class="field"><label>Wide angle film / picture · optional second angle</label><input id="wideImageInput" type="file" accept="image/*" /><div id="widePreview"></div><small>Players see both angles. Buttons are clicked on the end zone angle.</small></div>
         <div class="imageWrap" id="coachImageWrap"><div class="placeholder">Upload a screenshot to begin.</div></div>
         <div class="toolbar" style="margin-top:12px">
           <button class="btn" id="clearMarks">Clear Marks</button>
@@ -1362,7 +1371,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
       <p class="muted">Create a room, let the QBs join from their phones, then release every snap together.</p>
       <div id="hostSetupFields">
         <div class="liveSetupGrid">
-          <div class="field"><label for="hostSection">Training section</label><select id="hostSection"><option value="conflict">Conflict Defenders</option><option value="read">QB Read Progression</option></select></div><div class="field hidden" id="hostUnitWrap"><label for="hostUnit">Coach section</label><select id="hostUnit"></select></div><div class="field"><label>Room code</label><input id="hostCode" maxlength="6" placeholder="QB27" /></div>
+          <div class="field"><label for="hostSection">Training section</label><select id="hostSection"><option value="conflict">Conflict Defender</option><option value="defender">Post Snap Defender Key</option><option value="progression">Progression Read</option></select></div><div class="field hidden" id="hostUnitWrap"><label for="hostUnit">Coach section</label><select id="hostUnit"></select></div><div class="field"><label>Room code</label><input id="hostCode" maxlength="6" placeholder="QB27" /></div>
           <div class="field"><label>Number of snaps</label><select id="hostSnaps"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
           <div class="field"><label>Question order</label><select id="hostOrder"><option value="random" selected>Random</option><option value="bank">Question Bank Order</option></select></div>
         </div>
@@ -1404,7 +1413,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
           <div class="lookCountdown liveLookCountdown hidden" id="liveLookCountdown"><span>LOOK</span><strong>3</strong><small>Study the formation</small></div>
         <div class="liveHud liveHudLeft"><span class="miniBrand" data-brand-initials>PD</span><span id="liveJoinLabel"></span></div>
         <div class="liveHud liveHudCenter" id="liveJoinTimer">LOOK 3.0</div>
-        <div class="liveHud liveHudRight" id="liveJoinPickStatus">Pick 2 defenders</div>
+        <div class="liveHud liveHudRight" id="liveJoinPickStatus">Select the conflict defender</div>
         <div class="liveLockedOverlay hidden" id="liveLockedOverlay"><strong>LOCKED</strong><span id="liveLockedTime">—</span></div>
         <div class="liveRevealOverlay hidden" id="liveRevealOverlay"></div>
       </div>
@@ -1468,7 +1477,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
     <div id="startScreen" class="card">
       <div class="practiceHero">
         <div class="practiceEyebrow">Practice Mode · Quarterback Development</div>
-        <h1 id="practiceSectionTitle">Take-Home Practice</h1><div class="field"><label for="practiceSection">Training section</label><select id="practiceSection"><option value="conflict">Conflict Defenders</option><option value="read">QB Read Progression</option></select></div><div class="field hidden" id="practiceUnitWrap"><label for="practiceUnit">Coach section</label><select id="practiceUnit"></select></div>
+        <h1 id="practiceSectionTitle">Take-Home Practice</h1><div class="field"><label for="practiceSection">Training section</label><select id="practiceSection"><option value="conflict">Conflict Defender</option><option value="defender">Post Snap Defender Key</option><option value="progression">Progression Read</option></select></div><div class="field hidden" id="practiceUnitWrap"><label for="practiceUnit">Coach section</label><select id="practiceUnit"></select></div>
         <p class="muted">Read the play call on a black screen for 3 seconds, then study the formation during the 3-second LOOK countdown.<br>Then you get 1.5 seconds at full value, followed by 6.0 seconds of continuously declining value to zero.</p>
       </div>
       <div class="liveBankStrip"><span>LIVE GAME-WEEK BANK</span><strong id="practiceLiveOpponent">—</strong></div>
@@ -1496,7 +1505,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
       <div class="grid">
         <div class="card">
           <div class="gameBrandStrip"><img class="gameLogoImage" data-pigskin-logo alt="Pigskin Data" /><span>QB Vision</span></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><strong id="playLabel"></strong><span class="pill" id="pickStatus">Pick 2 defenders</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><strong id="playLabel"></strong><span class="pill" id="pickStatus">Select the conflict defender</span></div>
           <div class="progress"><div id="progressBar"></div></div>
           <div class="timer" id="timer">LOOK 3.0</div>
           <div class="imageWrap" id="gameImageWrap"></div>
@@ -1506,7 +1515,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
         </div>
         <div class="card">
           <h3>Current Game</h3>
-          <div class="stats"><div class="stat"><strong id="liveScore">0</strong><span>Points</span></div><div class="stat"><strong id="liveCorrect">0</strong><span id="perfectStatLabel">Both Correct</span></div><div class="stat"><strong id="livePartial">0</strong><span>One Correct</span></div><div class="stat"><strong id="liveStreak">0</strong><span>Streak</span></div></div>
+          <div class="stats"><div class="stat"><strong id="liveScore">0</strong><span>Points</span></div><div class="stat"><strong id="liveCorrect">0</strong><span id="perfectStatLabel">Correct</span></div><div class="stat"><strong id="livePartial">0</strong><span>One Correct</span></div><div class="stat"><strong id="liveStreak">0</strong><span>Streak</span></div></div>
           <p class="muted">After each snap, the correct defenders are shown before the scoreboard.</p>
         </div>
       </div>
@@ -1589,7 +1598,7 @@ $('repPractice').onclick=async()=>{
  const pool=questions.filter(q=>q.organizationId===salesDemoOrg&&playableQuestion(q)&&['practice','both'].includes(q.availability));
  if(!pool.length){msg.textContent='No published practice plays in the demo program.';return}
  const qb=staffProfile();if(!qb)return;
- $('practiceSection').value=pool.some(q=>q.readType==='conflict')?'conflict':'read';
+ $('practiceSection').value=['conflict','defender','progression'].find(t=>pool.some(q=>q.readType===t))||'conflict';
  $('practiceUnit').value='';updatePracticeSection();completeProfileSelection(qb,'practice');
  show('playView');msg.textContent='';$('startGame').scrollIntoView({block:'center'});
  }catch(e){msg.textContent='Could not load demo plays. Please try again.'}
@@ -2297,7 +2306,7 @@ function closeDefenseProfile(){$('defProfileOverlay')?.classList.add('hidden');$
 document.addEventListener('click',e=>{const p=e.target.closest('[data-def-player]');if(p)openDefenseProfile(p.dataset.defPlayer)});
 
 let questions=[];
-let coachImg=null, coachFile=null, coachMarks=[];
+let coachImg=null, coachFile=null, coachMarks=[];let coachWideImg=null, coachWideFile=null, editingWideImagePath=null;
 let editingQuestionId=null, editingOriginalImagePath=null, editingOriginalImageUrl='';
 const PLAY_CALL_SECONDS=3.0;
 const LOOK_SECONDS=3.0;
@@ -2310,21 +2319,22 @@ let game={name:'',items:[],index:0,score:0,both:0,partial:0,streak:0,bestStreak:
 
 function isHttpUrl(v){return /^https?:\/\//.test(String(v||''))}
 async function hydrateQuestionImages(list){
-  const paths=[...new Set((list||[]).map(q=>q.imagePath).filter(Boolean))];
+  const paths=[...new Set((list||[]).flatMap(q=>[q.imagePath,q.wideImagePath]).filter(Boolean))];
   if(!paths.length||!currentUser)return;
   try{
     const {data,error}=await sb.storage.from(QB_IMAGE_BUCKET).createSignedUrls(paths,3600);
     if(error)throw error;
     const byPath=new Map((data||[]).map(x=>[x.path,x.signedUrl]));
-    (list||[]).forEach(q=>{if(q.imagePath&&byPath.get(q.imagePath))q.image=byPath.get(q.imagePath)});
+    (list||[]).forEach(q=>{if(q.imagePath&&byPath.get(q.imagePath))q.image=byPath.get(q.imagePath);if(q.wideImagePath&&byPath.get(q.wideImagePath))q.wideImage=byPath.get(q.wideImagePath)});
   }catch(e){console.warn('Question image signing failed:',e)}
 }
 function readQuestionMeta(title){
   if(!String(title).startsWith('QBREAD1:'))return null;
   try{const m=JSON.parse(title.slice(8));if(!['conflict','defender','progression'].includes(m.type)||!Array.isArray(m.targets)||m.targets.length>5||(m.targetCount!==undefined&&(!Number.isInteger(m.targetCount)||m.targetCount<1||m.targetCount>5))||m.targets.some(t=>!Number.isFinite(t.x)||!Number.isFinite(t.y)||t.x<0||t.x>1||t.y<0||t.y>1))return null;return m}catch(e){return null}
 }
-function expectedTargetCount(q){return q.readType==='defender'?1:q.readType==='progression'?(q.targetCount||Math.max(2,q.targets.length)):2}
-function completeQuestion(q){return q.targets.length===expectedTargetCount(q)}
+function expectedTargetCount(q){return q.readType==='progression'?(q.targetCount||Math.max(1,q.targets.length)):1}
+function clicksRequired(q){return q.readType==='progression'?Math.min(5,Math.max(1,q.targets.length)):1}
+function completeQuestion(q){if(!['conflict','defender','progression'].includes(q.readType))return false;if(q.readType==='conflict')return q.targets.length>=1&&q.targets.length<=2;if(q.readType==='defender')return q.targets.length===1;return q.targets.length>=1&&q.targets.length<=5&&q.targets.length===expectedTargetCount(q)}
 function playableQuestion(q){return completeQuestion(q)&&q.status==='published'&&q.libraryStatus==='live'}
 function cleanUnit(u){
  const name=typeof u?.name==='string'?u.name.trim().slice(0,48):'';
@@ -2360,7 +2370,7 @@ $('unitColor').oninput=previewUnit;
 $('hostSection').addEventListener('change',syncUnits);
 $('hostUnit').onchange=syncUnits;
 $('practiceUnit').onchange=updateBankCount;
-function sectionMatches(q,section){return section==='read'?q.readType!=='conflict':q.readType==='conflict'}
+function sectionMatches(q,section){return q.readType===section}
 function rowToQuestion(r){
   const d=r.detail||{};
   const meta=d.meta||readQuestionMeta(d.title||r.title);
@@ -2376,9 +2386,11 @@ function rowToQuestion(r){
     organizationId:r.organization_id,
     unit:cleanUnit(d.unit),
     name:d.name||meta?.name||r.title||'Question',
-    readType,targetCount:d.targetCount||meta?.targetCount||(readType==='defender'?1:readType==='progression'?Math.max(2,targets.length):2),heading:d.heading||meta?.heading||'',direction:(d.direction||meta?.direction)==='left'?'left':'right',
+    readType,targetCount:d.targetCount||meta?.targetCount||(readType==='progression'?Math.max(1,targets.length):1),heading:d.heading||meta?.heading||'',direction:(d.direction||meta?.direction)==='left'?'left':'right',
     image:isHttpUrl(rawImage)?rawImage:'',
     imagePath,
+    wideImage:isHttpUrl(d.wideImagePath||'')?d.wideImagePath:'',
+    wideImagePath:!isHttpUrl(d.wideImagePath||'')&&d.wideImagePath?d.wideImagePath:null,
     targets,
     opponent:r.opponent||d.opponent||'',
     availability:d.availability||r.availability||'practice',
@@ -2628,7 +2640,7 @@ function updateBankCount(){
 }
 function show(view){if(passwordLandingActive&&view!=='recoveryView')view='recoveryView';['coachView','hostView','joinView','profilesView','defenseView','playView','recoveryView','accessPausedView'].forEach(v=>$(v).classList.add('hidden'));$(view).classList.remove('hidden');$('coachTab').classList.toggle('primary',view==='coachView');$('playTab').classList.toggle('primary',view==='playView');$('defenseTab').classList.toggle('primary',view==='defenseView');markTab(view)}
 function markTab(view){
- const active=view==='playView'?($('practiceSection').value==='read'?'readProgressionTab':'practiceTab'):view.replace(/View$/,'Tab');
+ const active=view==='playView'?({conflict:'practiceTab',defender:'postSnapTab',progression:'readProgressionTab'}[$('practiceSection').value]||'practiceTab'):view.replace(/View$/,'Tab');
  document.querySelectorAll('.tabs button').forEach(el=>{el.classList.toggle('primary',el.id===active);if(el.id===active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
 }
 $('coachTab').onclick=()=>{show('coachView');loadCoachUsage()}; $('hostTab').onclick=()=>show('hostView'); $('joinTab').onclick=()=>show('joinView');
@@ -2643,27 +2655,28 @@ $('snapCount').addEventListener('change',()=>{$('startSnapLabel').textContent=$(
 
 function updatePracticeSection(){
   markTab("playView");
-  $('practiceSectionTitle').textContent=$('practiceSection').value==='read'?'QB Read Progression':'Take-Home Practice';updateBankCount();
+  $('practiceSectionTitle').textContent={conflict:'Conflict Defender',defender:'Post Snap Defender Key',progression:'Progression Read'}[$('practiceSection').value]||'Take-Home Practice';updateBankCount();
 }
 $('practiceSection').onchange=updatePracticeSection;
-$('readProgressionTab').onclick=()=>{$('practiceSection').value='read';updatePracticeSection();show('playView');loadQuestionsFromSupabase();renderProfiles()};
-function coachTargetCount(){return $('qReadType').value==='defender'?1:$('qReadType').value==='progression'?+$('qReadCount').value:2}
+$('postSnapTab').onclick=()=>{$('practiceSection').value='defender';updatePracticeSection();show('playView');loadQuestionsFromSupabase();renderProfiles()};
+$('readProgressionTab').onclick=()=>{$('practiceSection').value='progression';updatePracticeSection();show('playView');loadQuestionsFromSupabase();renderProfiles()};
+function coachTargetCount(){return $('qReadType').value==='progression'?Math.min(5,Math.max(1,+$('qReadCount').value||1)):1}
 function updateReadEditor(clear=true){
   const type=$('qReadType').value;
   $('qReadCountWrap').hidden=type!=='progression';$('qHeadingWrap').hidden=type==='conflict';
-  $('qReadInstructions').textContent=type==='defender'?'Tag the one defender the QB must identify.':type==='progression'?'Tag receivers in read order: 1, 2, 3… Tap a tag again to remove it.':'Tag two conflict defenders.';
+  $('qReadInstructions').textContent=type==='defender'?'Tag the one defender the QB must identify.':type==='progression'?'Tag receivers in read order: 1, 2, 3… Tap a tag again to remove it.':'Tag the one conflict defender. One click for the QB.';
   if(clear)coachMarks=[];renderCoachImage();
 }
 $('qReadType').onchange=()=>updateReadEditor();$('qReadCount').onchange=()=>updateReadEditor();
 function questionMatch(picks,q){
-  if(q.readType==='conflict'||!q.readType)return matchPicks(picks,q.targets);
+  if(q.readType==='conflict'||q.readType==='defender'||!q.readType)return picks.length===1&&matchPicks(picks,q.targets)>=1?2:0;
   return picks.length===q.targets.length&&picks.every((p,i)=>dist(p,q.targets[i])<=.065)?2:0;
 }
-function pickPrompt(q,n=0){return q.readType==='defender'?'Select the read defender':q.readType==='progression'?`Select receiver ${n+1} of ${q.targets.length}`:n===1?'Pick 1 more defender':'Pick 2 defenders'}
+function pickPrompt(q,n=0){return q.readType==='defender'?'Select the post snap defender key':q.readType==='progression'?`Select receiver ${n+1} of ${clicksRequired(q)}`:'Select the conflict defender'}
 function showDecisionHeading(w,q,elapsed){
   let h=w.querySelector('.decisionHeading');
   if(q.readType==='conflict'||!q.heading||elapsed<0||elapsed>=1.5){if(h)h.remove();return}
-  if(!h){h=document.createElement('div');h.className='decisionHeading';w.appendChild(h)}h.textContent=q.heading;h.dataset.direction=q.direction||'right';
+  if(!h){h=document.createElement('div');h.className='decisionHeading';w.appendChild(h)}h.textContent=q.heading;h.dataset.direction='right';
 }
 function questionFeedback(w,picks,q){
   if(!q.readType||q.readType==='conflict'){renderDefenderFeedback(w,picks,q.targets);return}
@@ -2679,6 +2692,7 @@ $('imageInput').addEventListener('change',e=>{
   r.onload=()=>{coachImg=r.result;coachMarks=[];renderCoachImage()};
   r.readAsDataURL(f)
 });
+document.getElementById('wideImageInput')?.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;coachWideFile=f;const r=new FileReader();r.onload=()=>{coachWideImg=r.result;renderWidePreview()};r.readAsDataURL(f)});
 function renderCoachImage(){
   const w=$('coachImageWrap');w.innerHTML='';
   if(!coachImg){w.innerHTML='<div class="placeholder">Upload a screenshot to begin.</div>';$('saveQuestion').disabled=true;return}
@@ -2697,7 +2711,25 @@ $('coachImageWrap').addEventListener('click',e=>{
   renderCoachImage()
 });
 $('clearMarks').onclick=()=>{coachMarks=[];renderCoachImage()};
-function addMarker(w,m,label,cls){const d=document.createElement('div');d.className=`marker ${cls}`;d.style.left=(m.x*100)+'%';d.style.top=(m.y*100)+'%';d.textContent=label;w.appendChild(d)}
+
+// Wide + end zone angles (all teams, all apps): wide is reference on top,
+// clicks/buttons always land on the end zone angle below it.
+const DUAL_WIDE_SHARE=.32;
+function renderAngleImages(w,q,mainSrc){
+  w.innerHTML='';const dual=!!q?.wideImage;w.classList.toggle('dualAngle',dual);
+  if(dual){const wi=document.createElement('img');wi.src=q.wideImage;wi.draggable=false;wi.alt='Wide angle';wi.className='wideAngleImg';w.appendChild(wi);
+    const wl=document.createElement('span');wl.className='angleLabel wide';wl.textContent='WIDE ANGLE';w.appendChild(wl);
+    const el=document.createElement('span');el.className='angleLabel endzone';el.textContent='END ZONE · CLICK HERE';w.appendChild(el);}
+  const img=document.createElement('img');img.src=mainSrc;img.draggable=false;img.alt='End zone angle';img.className='endZoneAngleImg';w.appendChild(img);return img;
+}
+function angleClickPoint(e,wrap){
+  const r=wrap.getBoundingClientRect();const rawY=(e.clientY-r.top)/r.height;
+  if(wrap.classList.contains('dualAngle')&&rawY<DUAL_WIDE_SHARE)return null;
+  const y=wrap.classList.contains('dualAngle')?(rawY-DUAL_WIDE_SHARE)/(1-DUAL_WIDE_SHARE):rawY;
+  return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,y))};
+}
+function renderWidePreview(){const el=document.getElementById('widePreview');if(el)el.innerHTML=coachWideImg?`<img src="${coachWideImg}" alt="Wide angle preview">`:''}
+function addMarker(w,m,label,cls){const d=document.createElement('div');d.className=`marker ${cls}`;d.style.left=(m.x*100)+'%';d.style.top=((w.classList?.contains('dualAngle')?DUAL_WIDE_SHARE+(1-DUAL_WIDE_SHARE)*m.y:m.y)*100)+'%';d.textContent=label;w.appendChild(d)}
 
 
 // Visual feedback uses the same ordered, one-target-per-pick matching as scoring.
@@ -2711,9 +2743,9 @@ function renderDefenderFeedback(w,picks,targets){
 
 function resetQuestionEditor(){
   editingQuestionId=null;editingOriginalImagePath=null;editingOriginalImageUrl='';
-  $('qReadType').value='conflict';$('qReadHeading').value='';$('qDirection').value='right';updateReadEditor();
+  $('qReadType').value='conflict';$('qReadHeading').value='';updateReadEditor();
   $('qName').value='';$('qOpponent').value='';$('qAvailability').value='both';$('qStatus').value='published';$('qLibraryStatus').value='live';
-  $('imageInput').value='';coachImg=null;coachFile=null;coachMarks=[];
+  $('imageInput').value='';coachImg=null;coachFile=null;$('wideImageInput').value='';coachWideImg=null;coachWideFile=null;editingWideImagePath=null;renderWidePreview();coachMarks=[];
   $('editingBanner').classList.add('hidden');$('cancelQuestionEdit').classList.add('hidden');
   $('saveQuestion').textContent='Save Question';
   renderCoachImage();
@@ -2723,9 +2755,9 @@ function editQuestion(q){
   $('unitName').value=q.unit?.name||'';$('unitColor').value=q.unit?.color||currentOrganization()?.brand_accent||DEFAULT_BRAND.accent;previewUnit();
   editingQuestionId=q.id;editingOriginalImagePath=q.imagePath;editingOriginalImageUrl=q.image||'';
   $('qName').value=q.name||'';$('qOpponent').value=q.opponent||'';$('qAvailability').value=q.availability||'both';$('qStatus').value=q.status||'published';$('qLibraryStatus').value=q.libraryStatus||'live';
-  $('qDirection').value=q.direction||'right';$('qReadType').value=q.readType||'conflict';$('qReadCount').value=String(Math.max(2,q.targetCount||q.targets.length));$('qReadHeading').value=q.heading||'';updateReadEditor(false);
-  coachImg=q.image;coachFile=null;coachMarks=q.targets.map(t=>({...t}));
-  $('imageInput').value='';
+  $('qReadType').value=q.readType||'conflict';$('qReadCount').value=String(Math.min(5,Math.max(1,q.targetCount||q.targets.length)));$('qReadHeading').value=q.heading||'';updateReadEditor(false);
+  coachImg=q.image;coachFile=null;coachWideImg=q.wideImage||null;coachWideFile=null;editingWideImagePath=q.wideImagePath||null;renderWidePreview();coachMarks=q.targets.map(t=>({...t}));
+  $('imageInput').value='';$('wideImageInput').value='';
   $('editingQuestionName').textContent=q.name;
   $('editingBanner').classList.remove('hidden');$('cancelQuestionEdit').classList.remove('hidden');
   $('saveQuestion').textContent='Update Question';
@@ -2746,7 +2778,7 @@ $('saveQuestion').onclick=async()=>{
   if(!currentUser||!isStaffRole(currentRole)||!currentOrganizationId){$('saveMessage').textContent='Sign in with a staff account before saving.';return}
   if(!editingQuestionId&&!coachFile)return;
   const btn=$('saveQuestion');btn.disabled=true;btn.textContent=editingQuestionId?'Updating…':'Saving…';
-  let newPath=null;
+  let newPath=null;let newWidePath=null;
   try{
     let imagePath=editingOriginalImagePath;
     if(coachFile){
@@ -2756,6 +2788,15 @@ $('saveQuestion').onclick=async()=>{
       if(up.error)throw up.error;
       imagePath=newPath;
     }
+
+    let wideImagePath=editingWideImagePath;
+    if(coachWideFile){
+      $('saveMessage').textContent='Uploading wide angle…';
+      newWidePath=`${currentOrganizationId}/questions/${new Date().getFullYear()}/${Date.now()}-${crypto.randomUUID?.()||Math.random().toString(36).slice(2)}-wide-${safeFileName(coachWideFile.name)}`;
+      const upWide=await sb.storage.from(QB_IMAGE_BUCKET).upload(newWidePath,coachWideFile,{cacheControl:'3600',upsert:false});
+      if(upWide.error)throw upWide.error;
+      wideImagePath=newWidePath;
+    }
     const first=coachMarks[0]||{x:0,y:0,radius:.065},second=coachMarks[1]||first;
     const readsComplete=coachMarks.length===coachTargetCount();
     if(writeScope!==scopeRevision||writeOrg!==currentOrganizationId)return;
@@ -2764,12 +2805,12 @@ $('saveQuestion').onclick=async()=>{
       name:$('qName').value.trim()||`Question ${questions.length+1}`,
       type:$('qReadType').value,
       heading:$('qReadHeading').value.trim(),
-      direction:$('qDirection').value,
+      direction:'right',
       targetCount:coachTargetCount(),
       targets:coachMarks,
       availability:$('qAvailability').value,
       status:readsComplete?$('qStatus').value:'draft',
-      imagePath,
+      imagePath,wideImagePath,
       defender_1_x:first.x,defender_1_y:first.y,defender_1_radius:first.radius||.065,
       defender_2_x:second.x,defender_2_y:second.y,defender_2_radius:second.radius||.065
     };
@@ -2788,6 +2829,7 @@ $('saveQuestion').onclick=async()=>{
         const rm=await sb.storage.from(QB_IMAGE_BUCKET).remove([editingOriginalImagePath]);
         if(rm.error)console.warn('Old image cleanup failed:',rm.error);
       }
+      if(newWidePath&&editingWideImagePath&&newWidePath!==editingWideImagePath){const rmWide=await sb.storage.from(QB_IMAGE_BUCKET).remove([editingWideImagePath]);if(rmWide.error)console.warn('Old wide angle cleanup failed:',rmWide.error)}
       $('saveMessage').textContent=readsComplete?'✓ Play updated everywhere.':'✓ Draft saved. Awaiting reads.';
     }else{
       $('saveMessage').textContent='Saving play and reads…';
@@ -2798,7 +2840,7 @@ $('saveQuestion').onclick=async()=>{
     resetQuestionEditor();
     await loadQuestionsFromSupabase();
   }catch(err){
-    if(newPath){try{await sb.storage.from(QB_IMAGE_BUCKET).remove([newPath])}catch(e){}}
+    if(newPath){try{await sb.storage.from(QB_IMAGE_BUCKET).remove([newPath])}catch(e){}}if(newWidePath){try{await sb.storage.from(QB_IMAGE_BUCKET).remove([newWidePath])}catch(e){}}
     $('saveMessage').textContent=(editingQuestionId?'Update failed: ':'Save failed: ')+(err.message||String(err));
   }finally{
     btn.textContent=editingQuestionId?'Update Question':'Save Question';
@@ -2827,6 +2869,7 @@ async function deleteQuestion(q){
     const rm=await sb.storage.from(QB_IMAGE_BUCKET).remove([q.imagePath]);
     if(rm.error)console.warn('Image cleanup failed:',rm.error);
   }
+  if(q.wideImagePath){const rmWide=await sb.storage.from(QB_IMAGE_BUCKET).remove([q.wideImagePath]);if(rmWide.error)console.warn('Wide angle cleanup failed:',rmWide.error)}
   questions=questions.filter(x=>String(x.id)!==String(q.id));
   renderQuestionList();updateBankCount();
   await loadQuestionsFromSupabase();
@@ -2855,7 +2898,7 @@ function renderQuestionList(){
     const lib=q.libraryStatus||'live';
     row.innerHTML=`<div class="qmeta">
       <strong>${escapeHtml(q.name)}</strong> ${q.unit?`<span class="sectionTag" style="--section-color:${q.unit.color}">${escapeHtml(q.unit.name)}</span>`:""}
-      <small><span class="libraryPill ${lib}">${lib}</span>${q.readType==='progression'?'Progression Read':q.readType==='defender'?'Post-Snap Defender':'RPO Conflict Defender'} · ${escapeHtml(q.opponent||'No opponent')} · ${escapeHtml(q.availability)} · ${escapeHtml(q.status)}${completeQuestion(q)?'':' · Awaiting reads'} · ${q.targets.length}/${expectedTargetCount(q)} ${q.readType==='progression'?'receivers in order':q.readType==='defender'?'read defender':'defenders'} tagged</small>
+      <small><span class="libraryPill ${lib}">${lib}</span>${q.readType==='progression'?'Progression Read':q.readType==='defender'?'Post Snap Defender Key':'Conflict Defender'} · ${escapeHtml(q.opponent||'No opponent')} · ${escapeHtml(q.availability)} · ${escapeHtml(q.status)}${completeQuestion(q)?'':' · Awaiting reads'} · ${q.readType==='conflict'?'1 click':q.readType==='defender'?'1 click':q.targets.length+' clicks in order'} · ${q.targets.length} tagged</small>
     </div>
     <div class="qactions">
       <button class="btn editQuestionBtn">Edit</button>
@@ -3454,7 +3497,7 @@ function snapTiming(elapsed,learn=false){
 function showSnapIntro(id,q,started=true){
  const el=$(id);if(!el)return;
  el.querySelector('strong').textContent=q.heading?.trim()||q.name||'Play call';
- el.querySelector('span').textContent=q.readType==='progression'?'QB Read · Progression':q.readType==='defender'?'QB Read · Key Defender':'Conflict Defenders';
+ el.querySelector('span').textContent=q.readType==='progression'?'Progression Read':q.readType==='defender'?'Post Snap Defender Key':'Conflict Defender';
  const tag=cleanUnit(q.unit),label=el.querySelector('span');
  if(tag)label.textContent=tag.name+' · '+label.textContent;
  label.style.borderBottom=tag?'4px solid '+tag.color:'';
@@ -3509,16 +3552,15 @@ function loadSnap(){
   clearInterval(game.timerId);
   game.picks=[];game.done=false;game.phase='loading';game.answerStartedAt=0;
   const q=game.items[game.index];
-  $('perfectStatLabel').textContent=q.readType==='conflict'?'Both Correct':'Correct Reads';
+  $('perfectStatLabel').textContent='Correct';
   $('playLabel').textContent=q.name;
-  $('gameScreen').dataset.direction=q.direction||'right';
+  $('gameScreen').dataset.direction='right';
   $('progressBar').style.width=`${(game.index/game.items.length)*100}%`;
   $('resultArea').classList.add('hidden');
   hideLookOverlay('lookCountdown');
   showSnapIntro('practiceSnapIntro',q,false);
 
-  const w=$('gameImageWrap');w.innerHTML='';
-  const img=document.createElement('img');img.src=q.image;img.draggable=false;img.alt='';w.appendChild(img);
+  const w=$('gameImageWrap');const img=renderAngleImages(w,q,q.image);
   const learn=$('practiceMode').value==='learn';
 
   let began=false;
@@ -3574,15 +3616,15 @@ $('gameImageWrap').addEventListener('mousedown',e=>e.preventDefault());
 $('gameImageWrap').addEventListener('dragstart',e=>e.preventDefault());
 bindFilmTap($('gameImageWrap'),e=>{
   e.preventDefault();
-  if(game.done||game.picks.length>=game.items[game.index].targets.length)return;
+  if(game.done||game.picks.length>=clicksRequired(game.items[game.index]))return;
   const learn=$('practiceMode').value==='learn';
   if(game.phase!=='answer')return;
   if(!learn&&performance.now()>=game.answerStartedAt+ANSWER_SECONDS*1000){finishSnap();return}
-  const rect=e.currentTarget.getBoundingClientRect();
-  toggleReadPick(game.picks,game.items[game.index].targets.length,{x:(e.clientX-rect.left)/rect.width,y:(e.clientY-rect.top)/rect.height});
+  const pt=angleClickPoint(e,e.currentTarget);if(!pt)return;
+  toggleReadPick(game.picks,clicksRequired(game.items[game.index]),pt);
   renderPendingPicks(e.currentTarget,game.picks);
   const q=game.items[game.index];$('pickStatus').textContent=pickPrompt(q,game.picks.length);
-  if(game.picks.length===q.targets.length)finishSnap();
+  if(game.picks.length===clicksRequired(q))finishSnap();
 });
 
 function toggleDefenderPick(picks,p){toggleReadPick(picks,2,p)}
@@ -3626,7 +3668,7 @@ function finishSnap(){
   let points=0,result='';
   if(correct===2){
     points=learn?1000:scoreByTime(1000,answerElapsed);
-    game.both++;game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);result=q.readType==='conflict'?'Both correct':'Correct read';
+    game.both++;game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);result='Correct read';
   }else if(correct===1){
     points=learn?500:scoreByTime(500,answerElapsed);
     game.partial++;game.streak=0;result='One correct';
@@ -3636,14 +3678,14 @@ function finishSnap(){
   game.saves.push(saveProfileResult({profileId:selectedPracticeQB,questionId:q.id,mode:'practice',correct,time:answerElapsed,points,gameScore:game.score}));
   const w=$('gameImageWrap');
   questionFeedback(w,game.picks,q);
-  $('pickStatus').textContent=q.readType==='conflict'?`${correct}/2 correct`:correct===2?'Correct read':'Incorrect read';
+  $('pickStatus').textContent=correct===2?'Correct read':'Incorrect read';
   $('timer').textContent=answerElapsed.toFixed(2)+'s';
   renderLive();
   const finished=game,index=game.index;
   setTimeout(()=>{if(game===finished&&game.index===index&&game.done)showScore()},900);
 }
 function renderLive(){$('liveScore').textContent=game.score;$('liveCorrect').textContent=game.both;$('livePartial').textContent=game.partial;$('liveStreak').textContent=game.streak}
-function showScore(){$('gameScreen').classList.add('hidden');$('scoreScreen').classList.remove('hidden');const b=$('snapResult');b.textContent=`${game.lastResult} · ${game.lastTime.toFixed(2)}s`;b.className='resultBanner '+(['Both correct','Correct read'].includes(game.lastResult)?'good':game.lastResult==='One correct'?'partial':'bad');$('snapPoints').textContent='+'+game.lastPoints;$('scoreTotal').textContent=game.score;$('scoreAccuracy').textContent=Math.round(game.both/(game.index+1)*100)+'%';$('scoreAvgTime').textContent=(game.times.reduce((a,b)=>a+b,0)/game.times.length).toFixed(2)+'s';$('scoreStreak').textContent=game.streak;renderBoard($('scoreboard'),true);$('nextSnap').textContent=game.index===game.items.length-1?'Finish Game':'Next Snap'}
+function showScore(){$('gameScreen').classList.add('hidden');$('scoreScreen').classList.remove('hidden');const b=$('snapResult');b.textContent=`${game.lastResult} · ${game.lastTime.toFixed(2)}s`;b.className='resultBanner '+(['Correct read'].includes(game.lastResult)?'good':game.lastResult==='One correct'?'partial':'bad');$('snapPoints').textContent='+'+game.lastPoints;$('scoreTotal').textContent=game.score;$('scoreAccuracy').textContent=Math.round(game.both/(game.index+1)*100)+'%';$('scoreAvgTime').textContent=(game.times.reduce((a,b)=>a+b,0)/game.times.length).toFixed(2)+'s';$('scoreStreak').textContent=game.streak;renderBoard($('scoreboard'),true);$('nextSnap').textContent=game.index===game.items.length-1?'Finish Game':'Next Snap'}
 $('nextSnap').onclick=()=>{if(game.index>=game.items.length-1){finishGame();return}game.index++;$('scoreScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');loadSnap()};
 
 let cloudBoardCache=[];
@@ -3748,7 +3790,7 @@ $('hostNext').onclick=async()=>{
   await hostBroadcast('start-snap',{
     index:liveRoom.index,total:liveRoom.items.length,roundToken:liveRoom.roundToken,
     startsAt,lookStartsAt,answerStartsAt,endsAt,
-    question:{id:q.id,unit:q.unit,name:q.name,image:q.image,targets:q.targets,readType:q.readType,heading:q.heading,direction:q.direction,opponent:q.opponent||''}
+    question:{id:q.id,unit:q.unit,name:q.name,image:q.image,wideImage:q.wideImage||'',targets:q.targets,readType:q.readType,heading:q.heading,direction:'right',opponent:q.opponent||''}
   });
 
   if(liveRoundTimer)clearInterval(liveRoundTimer);
@@ -3801,11 +3843,11 @@ function startLivePlayerSnap(msg){
     picks:[],locked:false,correct:0,points:0,elapsed:ANSWER_SECONDS,phase:'intro'
   };
   $('liveJoinLabel').textContent=q.name;
-  $('livePlayerGame').dataset.direction=q.direction||'right';
+  $('livePlayerGame').dataset.direction='right';
   $('liveJoinPickStatus').textContent='Read play call';$('liveJoinTimer').textContent='READY';
   $('liveLockedOverlay').classList.add('hidden');$('liveRevealOverlay').classList.add('hidden');
   hideLookOverlay('liveLookCountdown');showSnapIntro('liveSnapIntro',q,Date.now()>=livePlayerState.startsAt);
-  const w=$('liveJoinImage');w.innerHTML='';const img=document.createElement('img');img.src=q.image;img.draggable=false;img.alt='';w.appendChild(img);
+  const w=$('liveJoinImage');const img=renderAngleImages(w,q,q.image);
 
   livePlayerTimer=setInterval(()=>{
     if(!livePlayerState||livePlayerState.locked)return;
@@ -3830,12 +3872,12 @@ $('liveJoinImage').addEventListener('dragstart',e=>e.preventDefault());
 bindFilmTap($('liveJoinImage'),e=>{
   e.preventDefault();
   const st=livePlayerState;
-  if(!st||st.locked||st.phase!=='answer'||Date.now()<st.answerStartsAt||st.picks.length>=st.question.targets.length)return;
-  const r=e.currentTarget.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
+  if(!st||st.locked||st.phase!=='answer'||Date.now()<st.answerStartsAt||st.picks.length>=clicksRequired(st.question))return;
+  const p=angleClickPoint(e,e.currentTarget);if(!p)return;
   if(Date.now()>=st.endsAt){lockLivePlayerAnswer();return}
-  toggleReadPick(st.picks,st.question.targets.length,p);renderPendingPicks(e.currentTarget,st.picks);
+  toggleReadPick(st.picks,clicksRequired(st.question),p);renderPendingPicks(e.currentTarget,st.picks);
   $('liveJoinPickStatus').textContent=pickPrompt(st.question,st.picks.length);
-  if(st.picks.length===st.question.targets.length)lockLivePlayerAnswer();
+  if(st.picks.length===clicksRequired(st.question))lockLivePlayerAnswer();
 });
 
 async function lockLivePlayerAnswer(){
@@ -3845,15 +3887,15 @@ async function lockLivePlayerAnswer(){
   st.correct=questionMatch(st.picks,st.question);
   st.points=st.correct===2?scoreByTime(1000,st.elapsed):st.correct===1?scoreByTime(500,st.elapsed):0;
   $('liveJoinTimer').textContent='LOCK';
-  $('liveLockedTime').textContent=`${st.picks.length}/${st.question.targets.length} selected · ${st.elapsed.toFixed(2)}s`;
+  $('liveLockedTime').textContent=`${st.picks.length}/${clicksRequired(st.question)} selected · ${st.elapsed.toFixed(2)}s`;
   showDecisionHeading($('liveJoinImage'),st.question,1.5);
   $('liveLockedOverlay').classList.remove('hidden');
   await Promise.all([
     saveProfileResult({profileId:livePlayer.profileId,questionId:st.question.id,mode:'live',correct:st.correct,time:st.elapsed,points:st.points,roomCode:livePlayer.room,sessionId:livePlayer.sessionId})
   ]);
 }
-function revealLivePlayerSnap(msg){const s=livePlayerState;if(!s||msg.roundToken!==s.roundToken)return;if(livePlayerTimer)clearInterval(livePlayerTimer);hideSnapIntro('liveSnapIntro');hideLookOverlay('liveLookCountdown');const w=$('liveJoinImage');questionFeedback(w,s.picks,{...s.question,targets:msg.targets||s.question.targets});const txt=s.correct===2?(s.question.readType==='conflict'?'BOTH CORRECT':'CORRECT READ'):s.correct===1?'ONE CORRECT':'INCORRECT';$('liveRevealOverlay').innerHTML=`<strong>${txt}</strong><span>+${s.points}</span>`;$('liveRevealOverlay').classList.remove('hidden');setTimeout(()=>showLivePlayerBoard(msg.scoreboard||[]),1200)}
-function showLivePlayerBoard(board){$('livePlayerGame').classList.add('hidden');$('livePlayerScoreboard').classList.remove('hidden');const mine=board.find(x=>x.profileId===livePlayer.profileId),last=mine?.last;$('livePlayerRoundTitle').textContent=last?`${livePlayerState?.question?.readType==='conflict'?`${last.correct}/2 correct`:last.correct===2?'Correct read':'Incorrect read'} · ${last.time.toFixed(2)}s`:'Round Complete';$('livePlayerResult').textContent=last?`+${last.points} · Total ${mine.score}`:'No answer recorded';$('livePlayerBoard').innerHTML=board.map((p,i)=>`<div class="row"><div class="rank">${i+1}</div><div><strong>${escapeHtml(p.name)}</strong></div><div class="pts">${p.score||0}</div></div>`).join('')}
+function revealLivePlayerSnap(msg){const s=livePlayerState;if(!s||msg.roundToken!==s.roundToken)return;if(livePlayerTimer)clearInterval(livePlayerTimer);hideSnapIntro('liveSnapIntro');hideLookOverlay('liveLookCountdown');const w=$('liveJoinImage');questionFeedback(w,s.picks,{...s.question,targets:msg.targets||s.question.targets});const txt=s.correct===2?'CORRECT READ':'INCORRECT';$('liveRevealOverlay').innerHTML=`<strong>${txt}</strong><span>+${s.points}</span>`;$('liveRevealOverlay').classList.remove('hidden');setTimeout(()=>showLivePlayerBoard(msg.scoreboard||[]),1200)}
+function showLivePlayerBoard(board){$('livePlayerGame').classList.add('hidden');$('livePlayerScoreboard').classList.remove('hidden');const mine=board.find(x=>x.profileId===livePlayer.profileId),last=mine?.last;$('livePlayerRoundTitle').textContent=last?`${last.correct===2?'Correct read':'Incorrect read'} · ${last.time.toFixed(2)}s`:'Round Complete';$('livePlayerResult').textContent=last?`+${last.points} · Total ${mine.score}`:'No answer recorded';$('livePlayerBoard').innerHTML=board.map((p,i)=>`<div class="row"><div class="rank">${i+1}</div><div><strong>${escapeHtml(p.name)}</strong></div><div class="pts">${p.score||0}</div></div>`).join('')}
 function showLivePlayerFinal(board){hideSnapIntro('liveSnapIntro');hideLookOverlay('liveLookCountdown');$('livePlayerGame').classList.add('hidden');$('livePlayerScoreboard').classList.remove('hidden');$('livePlayerRoundTitle').textContent='Game Complete';$('livePlayerResult').textContent='Final Scoreboard';$('livePlayerBoard').innerHTML=(board||[]).sort((a,b)=>b.score-a.score).map((p,i)=>`<div class="row"><div class="rank">${i+1}</div><div><strong>${escapeHtml(p.name)}</strong></div><div class="pts">${p.score||0}</div></div>`).join('')}
 window.addEventListener('beforeunload',()=>{try{cleanupLiveChannel()}catch(e){}});
 
