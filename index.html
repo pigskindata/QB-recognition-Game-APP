@@ -1828,7 +1828,7 @@ async function loadPlayerProfiles(){
   if(mine)currentPlayerIdentity=mine;
   const staff=staffProfile();
   if(staff&&!QB_PROFILES.some(q=>q.id===staff.id))QB_PROFILES.push(staff);
-  renderProfiles();renderPlayerAccess();
+  renderProfiles();renderPlayerAccess();loadCloudBoard().then(()=>{renderBoard($('scoreboard'));renderBoard($('finalBoard'))});
 }
 
 async function loadAccountContext(){
@@ -2185,7 +2185,7 @@ function helmetProfileArt(qb){
  return `<div class="profilePhoto helmetProfile" role="img" aria-label="${name} team helmet"><span class="helmetGhost" aria-hidden="true">${ghost}</span><img class="helmetImg" data-helmet-art alt="" aria-hidden="true"><span class="helmetPlate"><span class="helmetPlateText"><span class="helmetKicker">${kicker}</span><span class="helmetPlateName${name.length>14?' long':''}">${nameLines}</span><span class="helmetPlateRule"></span></span><span class="helmetPlateNum">${number}</span></span></div>`;
 }
 function pCard(qb,stats,mode,selected){
-  const acc=stats.snaps?Math.round(stats.both/stats.snaps*100):0;
+  const acc=stats.snaps?Math.round(stats.both/stats.snaps*100)+'%':'—';
   const avg=stats.snaps?(stats.totalTime/stats.snaps).toFixed(2):'—';
   const meta=qb.demo
     ? `${escapeHtml(qb.classYear||'Staff')}`
@@ -2201,9 +2201,9 @@ function pCard(qb,stats,mode,selected){
     <span class="profileCheck">✓</span>
     <div class="profileBody">
       <div class="profileName">${escapeHtml(qb.name)}</div>
-      <div class="profileMeta">${meta}</div>
+      <div class="profileMeta">${meta}${stats.snaps?'':'<br>No reps yet'}</div>
       <div class="profileMini">
-        <div><strong>${acc}%</strong><span>Perfect</span></div>
+        <div><strong>${acc}</strong><span>Perfect</span></div><div><strong>${stats.snaps||0}</strong><span>Snaps</span></div><div><strong>${stats.points||0}</strong><span>Points</span></div>
         <div><strong>${avg}${avg==='—'?'':'s'}</strong><span>Avg Time</span></div>
       </div>
     </div>
@@ -2219,7 +2219,7 @@ function renderProfiles(){
   const all=getProfileStats();
   const qbs=QB_PROFILES.filter(q=>!q.demo);
   const demos=QB_PROFILES.filter(q=>q.demo);
-  const empty=!currentUser?'<p class="muted">Sign in to load your program profiles.</p>':currentIsPigskinAdmin&&!currentOrganizationId?'<p class="muted">Pigskin admin account — open any program in Admin Access to use its player accounts.</p>':!currentOrganizationId?'<p class="muted">Your account is signed in, but it is not attached to a program yet.</p>':'<p class="muted">No player profiles yet. Add players in Player Accounts.</p>';
+  const empty=!(currentUser||portalAuthUser)?'<p class="muted">Sign in to load your program profiles.</p>':currentIsPigskinAdmin&&!currentOrganizationId?'<p class="muted">Pigskin admin account — open any program in Admin Access to use its player accounts.</p>':!currentOrganizationId?'<p class="muted">Your account is signed in, but it is not attached to a program yet.</p>':'<p class="muted">No player profiles yet. Add players in Player Accounts.</p>';
   const renderGrid=(mode,selectedId)=>{
     if(!qbs.length&&!demos.length)return empty;
     return qbs.map(q=>pCard(q,all[q.id]||profileStat(q.id),mode,selectedId===q.id)).join('')+
@@ -3634,7 +3634,7 @@ async function loadCloudBoard(){
   try{
     const {data,error}=await sb
       .from('qb_results')
-      .select('player_user_id,player_display_name,points,response_time,played_at,mode')
+      .select('player_user_id,player_display_name,points,response_time,played_at,mode,correct_count')
       .eq('organization_id',currentOrganizationId)
       .eq('mode','practice')
       .order('played_at',{ascending:false})
@@ -3647,14 +3647,14 @@ async function loadCloudBoard(){
       const g=grouped[key]||(grouped[key]={profileId:key,name:r.player_display_name||profileById(key)?.name||'Player',score:0,snaps:0,totalTime:0});
       g.score+=Number(r.points)||0;
       g.snaps++;
-      g.totalTime+=Number(r.response_time)||0;
+      g.totalTime+=Number(r.response_time)||0;if(Number(r.correct_count)===2)g.correct=(g.correct||0)+1;
       if(r.player_display_name)g.name=r.player_display_name;
     }
     if(scope!==scopeRevision)return [];
+    for(const q of QB_PROFILES.filter(q=>!q.demo)){if(!grouped[q.id])grouped[q.id]={profileId:q.id,name:q.name,score:0,snaps:0,totalTime:0,correct:0}}
     cloudBoardCache=Object.values(grouped)
-      .map(g=>({profileId:g.profileId,name:g.name,score:g.score,avgTime:g.snaps?g.totalTime/g.snaps:6}))
-      .sort((a,b)=>b.score-a.score||a.avgTime-b.avgTime)
-      .slice(0,20);
+      .map(g=>({profileId:g.profileId,name:g.name,score:g.score,snaps:g.snaps,correct:g.correct||0,avgTime:g.snaps?g.totalTime/g.snaps:6}))
+      .sort((a,b)=>(b.snaps>0)-(a.snaps>0)||b.score-a.score||a.avgTime-b.avgTime||a.name.localeCompare(b.name));
   }catch(err){
     console.warn('Cloud leaderboard unavailable:',err);
     cloudBoardCache=[];
@@ -3673,9 +3673,9 @@ function renderBoard(el,includeCurrent=false){
   if(includeCurrent)board=[{name:game.name,score:game.score,temp:true},...board.filter(r=>r.profileId!==selectedPracticeQB)];
   el.innerHTML='';
   if(!board.length){el.innerHTML='<p class="muted">No cloud results yet.</p>';return}
-  board.slice(0,8).forEach((r,i)=>{
+  board.forEach((r,i)=>{
     const row=document.createElement('div');row.className='row';
-    row.innerHTML=`<div class="rank">${r.temp?"•":includeCurrent?i:i+1}</div><div><strong>${escapeHtml(r.name)}</strong>${r.temp?'<div class="fine">Current game</div>':''}</div><div class="pts">${r.score}</div>`;
+    row.innerHTML=`<div class="rank">${r.temp?"•":includeCurrent?i:i+1}</div><div><strong>${escapeHtml(r.name)}</strong>${r.temp?'<div class="fine">Current game</div>':r.snaps?`<div class="fine">${r.snaps} snaps · ${Math.round((r.correct||0)/r.snaps*100)}% perfect</div>`:'<div class="fine">No reps yet · 0 snaps · — accuracy</div>'}</div><div class="pts">${r.score}</div>`;
     el.appendChild(row)
   })
 }
