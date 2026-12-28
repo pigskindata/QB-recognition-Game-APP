@@ -1660,6 +1660,7 @@ if(sub)sub.textContent=org?.name||'Pigskin Data';
 if(division)division.textContent=org?.name?'Pigskin Data · Pre-Snap Recognition':'Pre-Snap Recognition';
 if(shell)shell.setAttribute('aria-label',org?.name?org.name+' logo':'Pigskin Data');
 if(img&&fallback){
+if(typeof org?.brand_logo_data==='string'&&org.brand_logo_data.length<=60000&&/^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+={0,2}$/.test(org.brand_logo_data)){img.src=org.brand_logo_data;img.classList.remove('hidden');fallback.classList.add('hidden');document.querySelectorAll('.gameLogoImage').forEach(g=>{g.src=org.brand_logo_data});return}
 if(org?.brand_logo_path?.startsWith(org.id+'/branding/')&&currentUser){
 try{
 let data=null,error=null;for(const b of [QB_IMAGE_BUCKET,'qb-id-images','ol-id-images','def-id-images']){const r=await sb.storage.from(b).createSignedUrl(org.brand_logo_path,3600);if(!r.error&&r.data?.signedUrl){data=r.data;error=null;break}error=r.error}
@@ -1694,7 +1695,7 @@ function applyPortalTeamBrand(){
   const root=document.documentElement.style;
   root.setProperty('--brand-primary',primary);root.setProperty('--brand-primary-2',shadeBrandColor(primary,14));root.setProperty('--brand-primary-deep',shadeBrandColor(primary,-32));root.setProperty('--brand-primary-mid',shadeBrandColor(primary,22));root.setProperty('--brand-accent',accent);root.setProperty('--brand-accent-soft',shadeBrandColor(accent,16));root.setProperty('--accent',accent);if(typeof refreshHelmetArt==='function')queueMicrotask(refreshHelmetArt);
   const sub=$('brandSub');if(sub&&portalTeamBrand.name)sub.textContent=String(portalTeamBrand.name).slice(0,80);
-  if(typeof portalTeamBrand.logo_data==='string'&&portalTeamBrand.logo_data.startsWith('data:image/')){
+  if(typeof portalTeamBrand.logo_data==='string'&&portalTeamBrand.logo_data.length<=60000&&/^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+={0,2}$/.test(portalTeamBrand.logo_data)){
     const img=$('brandLogoImage'),fallback=$('brandLogoFallback');
     if(img&&fallback){img.src=portalTeamBrand.logo_data;img.classList.remove('hidden');fallback.classList.add('hidden');document.querySelectorAll('.gameLogoImage').forEach(g=>{g.src=portalTeamBrand.logo_data});}
   }
@@ -1850,14 +1851,14 @@ async function loadAccountContext(){
   if(identityRes.error)throw identityRes.error;
   currentProfile=profileRes.data||null;
   currentMemberships=membershipRes.data||[];
-  if(currentMemberships.length){const orgRes=await sb.from('organizations').select('id,name,access_status,access_term_months,access_started_at,access_expires_at,brand_primary,brand_accent,brand_logo_path').in('id',currentMemberships.map(m=>m.organization_id));if(request!==authRevision)return null;if(!orgRes.error)currentOrganizations=orgRes.data||[]}
+  if(currentMemberships.length){const orgRes=await sb.from('organizations').select('id,name,access_status,access_term_months,access_started_at,access_expires_at,brand_primary,brand_accent,brand_logo_path,brand_logo_data').in('id',currentMemberships.map(m=>m.organization_id));if(request!==authRevision)return null;if(!orgRes.error)currentOrganizations=orgRes.data||[]}
   const identities=identityRes.data||[];
   const roleRank={owner:0,admin:1,coach:2,viewer:3};
   const sortedMemberships=[...currentMemberships].sort((a,b)=>(roleRank[a.role]??9)-(roleRank[b.role]??9));
   let orgId=null;
-  const requestedTeam=new URLSearchParams(location.search).get('team');if(requestedTeam&&(currentMemberships.some(m=>m.organization_id===requestedTeam)||identities.some(i=>i.organization_id===requestedTeam)))orgId=requestedTeam;else if(previousUser===currentUser.id&&previousOrg&&currentMemberships.some(m=>m.organization_id===previousOrg))orgId=previousOrg;
+  const requestedTeam=new URLSearchParams(location.search).get('team');if(requestedTeam&&(currentMemberships.some(m=>m.organization_id===requestedTeam&&STAFF_ROLES.includes(m.role))||identities.some(i=>i.organization_id===requestedTeam)))orgId=requestedTeam;else if(previousUser===currentUser.id&&previousOrg&&currentMemberships.some(m=>m.organization_id===previousOrg&&STAFF_ROLES.includes(m.role)))orgId=previousOrg;
   else if(identities.length)orgId=(identities.find(i=>currentMemberships.some(m=>m.organization_id===i.organization_id))||identities[0]).organization_id;
-  else if(sortedMemberships.length)orgId=sortedMemberships[0].organization_id;
+  else{const staffMembership=sortedMemberships.find(m=>STAFF_ROLES.includes(m.role));if(staffMembership)orgId=staffMembership.organization_id;}
   // Pigskin-admin demo: an admin with no staff membership in any program
   // demos one program at a time. The demo org wins over the membership
   // default, and the admin acts with demo-scoped role 'admin' for that
@@ -1869,9 +1870,9 @@ async function loadAccountContext(){
     currentIsPigskinAdmin=!adminRes.error&&!!adminRes.data;
   }catch(e){currentIsPigskinAdmin=false}
   if(currentIsPigskinAdmin){
-    const allOrgRes=await sb.from('organizations').select('id,name,access_status,access_term_months,access_started_at,access_expires_at,brand_primary,brand_accent,brand_logo_path,merged_into_id').order('name',{ascending:true});
+    const allOrgRes=await sb.from('organizations').select('id,name,access_status,access_term_months,access_started_at,access_expires_at,brand_primary,brand_accent,brand_logo_path,brand_logo_data,merged_into_id').order('name',{ascending:true});
     if(!allOrgRes.error&&allOrgRes.data?.length)currentOrganizations=allOrgRes.data.filter(o=>!o.merged_into_id);
-    else {const fallbackOrgRes=await sb.from('organizations').select('id,name,access_status,access_term_months,access_started_at,access_expires_at,brand_primary,brand_accent,brand_logo_path').order('name',{ascending:true});if(!fallbackOrgRes.error)currentOrganizations=fallbackOrgRes.data||[]}
+    else {const fallbackOrgRes=await sb.from('organizations').select('id,name,access_status,access_term_months,access_started_at,access_expires_at,brand_primary,brand_accent,brand_logo_path,brand_logo_data').order('name',{ascending:true});if(!fallbackOrgRes.error)currentOrganizations=fallbackOrgRes.data||[]}
     const adminRequested=requestedTeam&&currentOrganizations.some(o=>o.id===requestedTeam)?requestedTeam:null;
     if(adminRequested)demoOrganizationId=adminRequested;
     if(demoOrganizationId&&currentOrganizations.some(o=>o.id===demoOrganizationId))orgId=demoOrganizationId;
@@ -1880,7 +1881,7 @@ async function loadAccountContext(){
     demoOrganizationName=currentOrganizations.find(o=>o.id===orgId)?.name||'';
   }
   if(currentIsPigskinAdmin&&demoOrganizationId){
-    const demoOrgRes=await sb.from('organizations').select('id,name,access_status,access_term_months,access_started_at,access_expires_at,brand_primary,brand_accent,brand_logo_path').eq('id',demoOrganizationId).maybeSingle();
+    const demoOrgRes=await sb.from('organizations').select('id,name,access_status,access_term_months,access_started_at,access_expires_at,brand_primary,brand_accent,brand_logo_path,brand_logo_data').eq('id',demoOrganizationId).maybeSingle();
     if(!demoOrgRes.error&&demoOrgRes.data){
       if(!currentOrganizations.some(o=>o.id===demoOrgRes.data.id))currentOrganizations.push(demoOrgRes.data);
       orgId=demoOrganizationId;
@@ -2476,11 +2477,13 @@ function showExpiredLinkMessage(){
   clearAuthLandingUrl();
 }
 async function enterRecoveryMode(){
+  const landingType=authLandingType||authLandingParams().get('type');
   passwordLandingActive=true;
+  clearAuthLandingUrl();
   show('recoveryView');
   $('newPassword').value='';
   $('confirmPassword').value='';
-  $('recoveryMessage').textContent=(authLandingType||authLandingParams().get('type'))==='invite'?'Invite link verified. Choose your password.':'Recovery link verified. Choose your new password.';
+  $('recoveryMessage').textContent=landingType==='invite'?'Invite link verified. Choose your password.':'Recovery link verified. Choose your new password.';
 }
 async function handleAuthLanding(){
   if(authLandingHandled)return;
@@ -2498,8 +2501,9 @@ async function handleAuthLanding(){
   passwordLandingActive=true;
   show('recoveryView');
   try{
-    const {data:sessionData}=await sb.auth.getSession();
-    if(sessionData?.session){await enterRecoveryMode();return}
+    // Verify the link's own credentials first: an existing session may
+    // belong to a different account on a shared device, and accepting it
+    // here would reset that account's password instead of the link's.
     if(tokenHash&&type){
       const {error}=await sb.auth.verifyOtp({token_hash:tokenHash,type});
       if(error)throw error;
@@ -2518,6 +2522,8 @@ async function handleAuthLanding(){
       await enterRecoveryMode();
       return;
     }
+    const {data:sessionData}=await sb.auth.getSession();
+    if(sessionData?.session){await enterRecoveryMode();return}
     showExpiredLinkMessage();
   }catch(e){
     showExpiredLinkMessage();
@@ -2525,7 +2531,7 @@ async function handleAuthLanding(){
 }
 $('updatePasswordBtn').onclick=async()=>{
   const p1=$('newPassword').value,p2=$('confirmPassword').value;
-  if(p1.length<6){$('recoveryMessage').textContent='Use a password with at least 6 characters.';return}
+  if(p1.length<8){$('recoveryMessage').textContent='Use a password with at least 8 characters.';return}
   if(p1!==p2){$('recoveryMessage').textContent='The two passwords do not match.';return}
   const btn=$('updatePasswordBtn');btn.disabled=true;btn.textContent='Updating…';
   const {error}=await sb.auth.updateUser({password:p1});
@@ -2539,7 +2545,7 @@ $('updatePasswordBtn').onclick=async()=>{
   history.replaceState({},document.title,location.pathname);
   setTimeout(()=>{show('coachView');refreshAuth();btn.disabled=false;btn.textContent='Update Password'},700);
 };
-$('cancelRecoveryBtn').onclick=()=>{passwordLandingActive=false;history.replaceState({},document.title,location.pathname);show('coachView')};
+$('cancelRecoveryBtn').onclick=async()=>{passwordLandingActive=false;clearAuthLandingUrl();try{await sb.auth.signOut()}catch(e){}clearAccountContext();show('coachView');refreshAuth()};
 
 async function loadQuestionsFromSupabase(){
   const request=++bankRequest,orgId=currentOrganizationId;
@@ -2600,7 +2606,7 @@ function updateBankCount(){
     $('practiceCloudDot')?.classList.add('good');
   }
 }
-function show(view){['coachView','hostView','joinView','profilesView','defenseView','playView','recoveryView','accessPausedView'].forEach(v=>$(v).classList.add('hidden'));$(view).classList.remove('hidden');$('coachTab').classList.toggle('primary',view==='coachView');$('playTab').classList.toggle('primary',view==='playView');$('defenseTab').classList.toggle('primary',view==='defenseView');markTab(view)}
+function show(view){if(passwordLandingActive&&view!=='recoveryView')view='recoveryView';['coachView','hostView','joinView','profilesView','defenseView','playView','recoveryView','accessPausedView'].forEach(v=>$(v).classList.add('hidden'));$(view).classList.remove('hidden');$('coachTab').classList.toggle('primary',view==='coachView');$('playTab').classList.toggle('primary',view==='playView');$('defenseTab').classList.toggle('primary',view==='defenseView');markTab(view)}
 function markTab(view){
  const active=view==='playView'?($('practiceSection').value==='read'?'readProgressionTab':'practiceTab'):view.replace(/View$/,'Tab');
  document.querySelectorAll('.tabs button').forEach(el=>{el.classList.toggle('primary',el.id===active);if(el.id===active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
@@ -3687,7 +3693,7 @@ async function cleanupLiveChannel(){if(liveRoundTimer)clearInterval(liveRoundTim
 function livePresencePlayers(){if(!liveRealtimeChannel)return[];const st=liveRealtimeChannel.presenceState(),out=[];Object.values(st||{}).forEach(a=>(a||[]).forEach(p=>{if(p.role==='player'&&p.profileId)out.push(p)}));const u=new Map();out.forEach(p=>u.set(p.profileId,p));return[...u.values()]}
 function renderHostLive(){if(!liveRoom)return;const pres=livePresencePlayers();pres.forEach(p=>{if(!liveRoom.players[p.profileId])liveRoom.players[p.profileId]={profileId:p.profileId,name:p.name||'QB',score:0,locked:false,last:null,online:true};else liveRoom.players[p.profileId].online=true});Object.values(liveRoom.players).forEach(p=>p.online=pres.some(x=>x.profileId===p.profileId));const ps=Object.values(liveRoom.players).sort((a,b)=>b.score-a.score);$('hostPlayers').innerHTML=ps.length?ps.map(p=>`<div class="livePlayerTile ${p.locked?'locked':''}">${p.locked?'<div class="lockTag">LOCKED</div>':''}<strong>${escapeHtml(p.name)}</strong><span>${p.online?'ONLINE':'OFFLINE'}${p.last?` · ${p.last.correct}/2 · ${p.last.time.toFixed(2)}s`:''}</span><div class="livePoints">${p.score||0} pts</div></div>`).join(''):'<p class="muted">No QBs joined yet.</p>';$('hostLiveBoard').innerHTML=ps.length?ps.map((p,i)=>`<div class="row"><div class="rank">${i+1}</div><div><strong>${escapeHtml(p.name)}</strong><div class="fine">${p.locked?'LOCKED':'READY'}</div></div><div class="pts">${p.score||0}</div></div>`).join(''):'<p class="muted">Scoreboard appears when players join.</p>'}
 async function hostBroadcast(event,payload={}){if(liveRealtimeChannel)await liveRealtimeChannel.send({type:'broadcast',event,payload:{room:liveRoom.code,organizationId:liveRoom.organizationId,sessionId:liveRoom.sessionId,...payload}})}
-function subscribeHostRoom(code,sessionId){return new Promise((resolve,reject)=>{liveRealtimeChannel=sb.channel(liveTopic(code,sessionId),{config:{broadcast:{self:false},presence:{key:'host'}}});liveRealtimeChannel.on('presence',{event:'sync'},renderHostLive).on('broadcast',{event:'player-ready'},({payload})=>{if(!liveRoom||payload?.room!==liveRoom.code||payload.organizationId!==liveRoom.organizationId||payload.sessionId!==liveRoom.sessionId)return;if(!liveRoom.players[payload.profileId])liveRoom.players[payload.profileId]={profileId:payload.profileId,name:payload.name,score:0,locked:false,last:null,online:true};renderHostLive()}).on('broadcast',{event:'answer'},({payload})=>{if(!liveRoom||!payload||payload.room!==liveRoom.code||payload.organizationId!==liveRoom.organizationId||payload.sessionId!==liveRoom.sessionId||!liveRoom.roundOpen||payload.roundToken!==liveRoom.roundToken)return;const p=liveRoom.players[payload.profileId]||(liveRoom.players[payload.profileId]={profileId:payload.profileId,name:payload.name,score:0,locked:false});if(p.locked)return;p.locked=true;p.last=payload;p.score=(p.score||0)+Number(payload.points||0);renderHostLive();const online=livePresencePlayers();if(online.length&&online.every(x=>liveRoom.players[x.profileId]?.locked))hostRevealRound()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'qb_results',filter:`session_id=eq.${sessionId}`},({new:row})=>{if(!row||!liveRoom?.roundOpen||row.organization_id!==liveRoom.organizationId||row.room_code!==liveRoom.code||row.session_id!==liveRoom.sessionId||row.question_id==null||String(row.question_id)!==String(liveRoom.items[liveRoom.index]?.id))return;const p=liveRoom.players[row.player_user_id]||(liveRoom.players[row.player_user_id]={profileId:row.player_user_id,name:row.player_display_name||'QB',score:0,locked:false});if(p.locked)return;p.locked=true;p.last={correct:row.correct_count,points:row.points,time:Number(row.response_time)||0};p.score=(p.score||0)+Number(row.points||0);renderHostLive();const online=livePresencePlayers();if(online.length&&online.every(x=>liveRoom.players[x.profileId]?.locked))hostRevealRound()}).subscribe(async(status,err)=>{if(status==='SUBSCRIBED'){$('hostRealtimeDot').classList.add('good');$('hostRealtimeText').textContent='Live room connected';try{await liveRealtimeChannel.track({role:'host',room:code,organizationId:liveRoom.organizationId,sessionId,online_at:new Date().toISOString()})}catch(e){}resolve()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){reject(err||new Error(status))}})})}
+function subscribeHostRoom(code,sessionId){return new Promise((resolve,reject)=>{liveRealtimeChannel=sb.channel(liveTopic(code,sessionId),{config:{broadcast:{self:false},presence:{key:'host'}}});liveRealtimeChannel.on('presence',{event:'sync'},renderHostLive).on('broadcast',{event:'player-ready'},({payload})=>{if(!liveRoom||payload?.room!==liveRoom.code||payload.organizationId!==liveRoom.organizationId||payload.sessionId!==liveRoom.sessionId)return;if(!liveRoom.players[payload.profileId])liveRoom.players[payload.profileId]={profileId:payload.profileId,name:payload.name,score:0,locked:false,last:null,online:true};renderHostLive()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'qb_results',filter:`session_id=eq.${sessionId}`},({new:row})=>{if(!row||!liveRoom?.roundOpen||row.organization_id!==liveRoom.organizationId||row.room_code!==liveRoom.code||row.session_id!==liveRoom.sessionId||row.question_id==null||String(row.question_id)!==String(liveRoom.items[liveRoom.index]?.id))return;const p=liveRoom.players[row.player_user_id]||(liveRoom.players[row.player_user_id]={profileId:row.player_user_id,name:row.player_display_name||'QB',score:0,locked:false});if(p.locked)return;p.locked=true;p.last={correct:row.correct_count,points:row.points,time:Number(row.response_time)||0};p.score=(p.score||0)+Number(row.points||0);renderHostLive();const online=livePresencePlayers();if(online.length&&online.every(x=>liveRoom.players[x.profileId]?.locked))hostRevealRound()}).subscribe(async(status,err)=>{if(status==='SUBSCRIBED'){$('hostRealtimeDot').classList.add('good');$('hostRealtimeText').textContent='Live room connected';try{await liveRealtimeChannel.track({role:'host',room:code,organizationId:liveRoom.organizationId,sessionId,online_at:new Date().toISOString()})}catch(e){}resolve()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){reject(err||new Error(status))}})})}
 $('createRoom').onclick=async()=>{if(!requireStaff())return;if(programAccessPaused()){alert('Program access is paused. Contact Pigskin Data to restore access.');return}const qs=questions.filter(q=>matchesUnit(q,'host')&&playableQuestion(q)&&(q.availability==='live'||q.availability==='both'));if(!qs.length){alert('No published Live or Both questions are available yet.');return}await cleanupLiveChannel();const code=liveCode(),n=Math.min(+$('hostSnaps').value,qs.length),bank=$('hostOrder').value==='random'?shuffle(qs):[...qs];const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').insert({organization_id:currentOrganizationId,app:'qb',mode:'live',room_code:code,host_user_id:currentUser.id,status:'open'}).select('id').single();if(sessionError){alert('Live room could not be created: '+sessionError.message);return}liveRoom={code,sessionId:sessionRow.id,organizationId:currentOrganizationId,items:bank.slice(0,n),index:-1,players:{},roundOpen:false,roundToken:null,revealed:false};$('hostCode').value=code;$('hostRoomCodeDisplay').textContent=code;$('hostSetupFields').classList.add('hidden');$('hostRoomPanel').classList.remove('hidden');await subscribeHostRoom(code,sessionRow.id);$('hostRoundStatus').textContent='Room open. Waiting for QBs to join.';renderHostLive()}
 $('hostNext').onclick=async()=>{
   if(!liveRoom||liveRoom.roundOpen)return;
