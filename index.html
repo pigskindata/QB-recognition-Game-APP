@@ -2042,7 +2042,7 @@ async function loadProfileStatsFromSupabase(){
       x.totalTime+=Number(row.response_time)||0;
       x.points+=Number(row.points)||0;
       if(row.mode==='live')x.liveSnaps++;
-      if(row.mode==='practice')x.practiceSnaps++;
+      if(row.mode==='practice'||row.mode==='learn')x.practiceSnaps++;
     }
     if(scope!==scopeRevision)return;
     cloudProfileStats=agg;
@@ -2124,7 +2124,7 @@ async function saveProfileResult({profileId,questionId,mode,correct,time,points,
   x.totalTime+=clean.time;
   x.points+=clean.points;
   if(mode==='live')x.liveSnaps++;
-  if(mode==='practice')x.practiceSnaps++;
+  if(mode==='practice'||mode==='learn')x.practiceSnaps++;
   renderProfiles();
 
   if(status)status.className='cloudSaveStatus saved';
@@ -3675,7 +3675,7 @@ function finishSnap(){
   }else{game.streak=0;result='Incorrect'}
   game.score+=points;game.lastPoints=points;game.lastResult=result;game.lastTime=answerElapsed;
   game.saves??=[];
-  game.saves.push(saveProfileResult({profileId:selectedPracticeQB,questionId:q.id,mode:'practice',correct,time:answerElapsed,points,gameScore:game.score}));
+  game.saves.push(saveProfileResult({profileId:selectedPracticeQB,questionId:q.id,mode:learn?'learn':'practice',correct,time:answerElapsed,points,gameScore:game.score}));
   const w=$('gameImageWrap');
   questionFeedback(w,game.picks,q);
   $('pickStatus').textContent=correct===2?'Correct read':'Incorrect read';

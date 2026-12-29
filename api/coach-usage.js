@@ -125,7 +125,7 @@ function aggregate(rows, identities = new Map()) {
       x.responseTotal += response;
       x.responseCount++;
     }
-    x.practice += row.mode === 'practice' ? 1 : 0;
+    x.practice += (row.mode === 'practice' || row.mode === 'learn') ? 1 : 0;
     x.live += row.mode === 'live' ? 1 : 0;
     x.points += Number(row.points) || 0;
     x.days.add(dayKey(time));
