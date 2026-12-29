@@ -158,7 +158,7 @@ begin
       ('def_results','correct_count'),('def_results','response_time'),
       ('def_results','points'),
       ('qb_questions','id'),('qb_questions','organization_id'),
-      ('qb_questions','detail'),('qb_questions','title'),
+      ('qb_questions','detail'),
       ('ol_questions','id'),('ol_questions','organization_id'),
       ('ol_questions','detail'),('ol_questions','category'),
       ('ol_questions','correct_answer'),
@@ -463,7 +463,7 @@ begin
     raise exception 'question_id required for server scoring'
       using errcode = '23514';
   end if;
-  select organization_id, detail, title into q
+  select organization_id, detail, detail->>'title' as title into q
     from public.qb_questions where id = new.question_id;
   if not found then
     raise exception 'question not found' using errcode = '23514';

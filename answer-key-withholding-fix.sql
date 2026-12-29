@@ -229,7 +229,7 @@ begin
     into missing
     from (values
       ('qb_questions','id'),('qb_questions','organization_id'),
-      ('qb_questions','detail'),('qb_questions','title'),
+      ('qb_questions','detail'),
       ('qb_questions','opponent'),('qb_questions','image_url'),
       ('qb_questions','library_status'),('qb_questions','created_at'),
       ('ol_questions','id'),('ol_questions','organization_id'),
@@ -419,7 +419,7 @@ begin
       'organization_id', q.organization_id,
       -- Sanitized: raw title can be a QBREAD1 meta encoding of the key.
       'title', coalesce(nullif(public.pigskin_detail_obj(q.detail)->>'name',''),
-                        nullif(public.pigskin_qb_meta(q.detail, q.title)->>'name',''),
+                        nullif(public.pigskin_qb_meta(q.detail, (q.detail->>'title'))->>'name',''),
                         'Question'),
       'opponent', q.opponent,
       'image_url', q.image_url,
@@ -428,14 +428,14 @@ begin
       'detail', jsonb_strip_nulls(jsonb_build_object(
         'keyWithheld', true,
         'keyCount', coalesce(jsonb_array_length(
-          public.pigskin_qb_key_targets(q.detail, q.title)), 0),
+          public.pigskin_qb_key_targets(q.detail, (q.detail->>'title'))), 0),
         'unit', public.pigskin_detail_obj(q.detail)->'unit',
         'name', coalesce(nullif(public.pigskin_detail_obj(q.detail)->>'name',''),
-                         nullif(public.pigskin_qb_meta(q.detail, q.title)->>'name',''),
+                         nullif(public.pigskin_qb_meta(q.detail, (q.detail->>'title'))->>'name',''),
                          'Question'),
         'type', coalesce(nullif(public.pigskin_detail_obj(q.detail)->>'type',''),
                          nullif(public.pigskin_detail_obj(q.detail)->>'readType',''),
-                         nullif(public.pigskin_qb_meta(q.detail, q.title)->>'type',''),
+                         nullif(public.pigskin_qb_meta(q.detail, (q.detail->>'title'))->>'type',''),
                          'conflict'),
         'heading', public.pigskin_detail_obj(q.detail)->>'heading',
         'direction', public.pigskin_detail_obj(q.detail)->>'direction',
@@ -446,9 +446,9 @@ begin
                then (public.pigskin_detail_obj(q.detail)->>'targetCount')::integer
                end,
           case when jsonb_typeof(
-                      public.pigskin_qb_meta(q.detail, q.title)->'targetCount')
+                      public.pigskin_qb_meta(q.detail, (q.detail->>'title'))->'targetCount')
                     = 'number'
-               then (public.pigskin_qb_meta(q.detail, q.title)
+               then (public.pigskin_qb_meta(q.detail, (q.detail->>'title'))
                        ->>'targetCount')::integer
                end),
         'availability', public.pigskin_detail_obj(q.detail)->>'availability',
@@ -470,7 +470,7 @@ begin
       'id', q.id,
       'organization_id', q.organization_id,
       'title', coalesce(nullif(public.pigskin_detail_obj(q.detail)->>'name',''),
-                        nullif(public.pigskin_qb_meta(q.detail, q.title)->>'name',''),
+                        nullif(public.pigskin_qb_meta(q.detail, (q.detail->>'title'))->>'name',''),
                         'Question'),
       'category', q.category,
       'correct_answer', '',
@@ -654,7 +654,7 @@ begin
   end if;
 
   if p_app = 'qb' then
-    select organization_id, detail, title into q_org, q_detail, q_title
+    select organization_id, detail, detail->>'title' into q_org, q_detail, q_title
       from public.qb_questions where id = p_question_id;
     v_table := 'qb_results';
   elsif p_app = 'ol' then
