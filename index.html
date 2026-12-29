@@ -1256,11 +1256,11 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <div class="coachMetaGrid">
 <div>
 <h3>Conflict Defender</h3>
-<p class="muted">Use a still at the QB's decision point. The QB must find the conflict defender with one click.</p>
+<p class="muted">Use a still at the QB's decision point. The QB must find the conflict defender or defenders. He gets the same number of clicks as defenders you tag.</p>
 <ol>
 <li>Upload the still under Film screenshot.</li>
 <li>Set Drill / read type to Conflict Defender.</li>
-<li>Click the conflict defender to place 1 mark. Click it again to remove it; Clear Marks removes it.</li>
+<li>Choose 1 or 2 conflict defenders, then click each one to place its mark. Click a mark again to remove it; Clear Marks removes them.</li>
 <li>Name the play.</li>
 <li>Set Question use, Status to Published, and Library to LIVE - current opponent.</li>
 <li>Save Question, then run a test rep in Conflict Defender.</li>
@@ -1319,7 +1319,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <div class="field"><label for="unitName">Training section name</label><input id="unitName" maxlength="48" list="unitOptions" placeholder="e.g. Red Zone · Week 3"><datalist id="unitOptions"></datalist><small>Type a new name or choose an existing section. Save the question to include it in practice and live games.</small></div>
 <div class="field"><label for="unitColor">Section colour</label><input type="color" id="unitColor" value="#F5B921"><span id="sectionPreview">Team default</span></div>
           <div class="field"><label for="qReadType">Drill / read type</label><select id="qReadType"><option value="conflict">Conflict Defender</option><option value="defender">Post Snap Defender Key</option><option value="progression">Progression Read</option></select></div>
-<div class="field" id="qReadCountWrap" hidden><label for="qReadCount">Receivers in progression</label><select id="qReadCount"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
+<div class="field" id="qReadCountWrap" hidden><label for="qReadCount" id="qReadCountLabel">Receivers in progression</label><select id="qReadCount"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
 <div class="field" id="qHeadingWrap" hidden><label for="qReadHeading">Decision heading · first 1.5 seconds of LOOK</label><input id="qReadHeading" maxlength="160" placeholder="e.g. DICE RT · 3RD AND 6" /></div>
 
 <p class="muted" id="qReadInstructions">Tag the one conflict defender.</p>
@@ -2338,9 +2338,14 @@ function readQuestionMeta(title){
   if(!String(title).startsWith('QBREAD1:'))return null;
   try{const m=JSON.parse(title.slice(8));if(!['conflict','defender','progression'].includes(m.type)||!Array.isArray(m.targets)||m.targets.length>5||(m.targetCount!==undefined&&(!Number.isInteger(m.targetCount)||m.targetCount<1||m.targetCount>5))||m.targets.some(t=>!Number.isFinite(t.x)||!Number.isFinite(t.y)||t.x<0||t.x>1||t.y<0||t.y>1))return null;return m}catch(e){return null}
 }
-function expectedTargetCount(q){return q.readType==='progression'?(q.targetCount||Math.max(1,(q.targets||[]).length)):1}
-function clicksRequired(q){return q.readType==='progression'?Math.min(5,Math.max(1,q.targetCount||(q.targets||[]).length)):1}
-function completeQuestion(q){if(!['conflict','defender','progression'].includes(q.readType))return false;const keyCount=q.keyWithheld?(q.keyCount||0):(q.targets||[]).length;if(q.readType==='conflict')return keyCount>=1&&keyCount<=2;if(q.readType==='defender')return keyCount===1;return keyCount>=1&&keyCount<=5&&keyCount===expectedTargetCount(q)}
+function questionTargetCount(q){return q.keyWithheld?(q.keyCount||q.targetCount||0):(q.targets||[]).length}
+// The QB gets the same number of clicks as there are tagged options:
+// conflict questions may tag 1 or 2 defenders, so they take 1 or 2 clicks
+// and grading waits for the last click (or the clock). correct_count
+// stays in {0,1,2}: 2 = every defender found, 1 = one of two found.
+function expectedTargetCount(q){if(q.readType==='progression')return q.targetCount||Math.max(1,(q.targets||[]).length);if(q.readType==='conflict')return Math.min(2,Math.max(1,questionTargetCount(q)));return 1}
+function clicksRequired(q){return q.readType==='progression'?Math.min(5,Math.max(1,q.targetCount||(q.targets||[]).length)):expectedTargetCount(q)}
+function completeQuestion(q){if(!['conflict','defender','progression'].includes(q.readType))return false;const keyCount=questionTargetCount(q);if(q.readType==='conflict')return keyCount>=1&&keyCount<=2;if(q.readType==='defender')return keyCount===1;return keyCount>=1&&keyCount<=5&&keyCount===expectedTargetCount(q)}
 function playableQuestion(q){return completeQuestion(q)&&q.status==='published'&&q.libraryStatus==='live'}
 function cleanUnit(u){
  const name=typeof u?.name==='string'?u.name.trim().slice(0,48):'';
@@ -2392,7 +2397,7 @@ function rowToQuestion(r){
     organizationId:r.organization_id,
     unit:cleanUnit(d.unit),
     name:d.name||meta?.name||r.title||'Question',
-    readType,targetCount:d.targetCount||meta?.targetCount||(readType==='progression'?Math.max(1,targets.length):1),heading:d.heading||meta?.heading||'',direction:(d.direction||meta?.direction)==='left'?'left':'right',
+    readType,targetCount:readType==='conflict'?(d.keyWithheld?(+d.keyCount||d.targetCount||1):targets.length):(d.targetCount||meta?.targetCount||(readType==='progression'?Math.max(1,targets.length):1)),heading:d.heading||meta?.heading||'',direction:(d.direction||meta?.direction)==='left'?'left':'right',
     image:isHttpUrl(rawImage)?rawImage:'',
     imagePath,
     wideImage:isHttpUrl(d.wideImagePath||'')?d.wideImagePath:'',
@@ -2669,19 +2674,22 @@ function updatePracticeSection(){
 $('practiceSection').onchange=updatePracticeSection;
 $('postSnapTab').onclick=()=>{$('practiceSection').value='defender';updatePracticeSection();show('playView');loadQuestionsFromSupabase();renderProfiles()};
 $('readProgressionTab').onclick=()=>{$('practiceSection').value='progression';updatePracticeSection();show('playView');loadQuestionsFromSupabase();renderProfiles()};
-function coachTargetCount(){return $('qReadType').value==='progression'?Math.min(5,Math.max(1,+$('qReadCount').value||1)):1}
+function coachTargetCount(){const type=$('qReadType').value;if(type==='progression')return Math.min(5,Math.max(1,+$('qReadCount').value||1));if(type==='conflict')return Math.min(2,Math.max(1,+$('qReadCount').value||1));return 1}
 function updateReadEditor(clear=true){
   const type=$('qReadType').value;
-  $('qReadCountWrap').hidden=type!=='progression';$('qHeadingWrap').hidden=type==='conflict';
-  $('qReadInstructions').textContent=type==='defender'?'Tag the one defender the QB must identify.':type==='progression'?'Tag receivers in read order: 1, 2, 3… Tap a tag again to remove it.':'Tag the one conflict defender. One click for the QB.';
+  $('qReadCountWrap').hidden=type==='defender';$('qHeadingWrap').hidden=type==='conflict';
+  $('qReadCountLabel').textContent=type==='conflict'?'Conflict defenders to find (1 or 2)':'Receivers in progression';
+  if(type==='conflict'&&+$('qReadCount').value>2)$('qReadCount').value='2';
+  $('qReadInstructions').textContent=type==='defender'?'Tag the one defender the QB must identify.':type==='progression'?'Tag receivers in read order: 1, 2, 3… Tap a tag again to remove it.':'Tag the conflict defender or defenders. The QB gets the same number of clicks as defenders you tag.';
   if(clear)coachMarks=[];renderCoachImage();
 }
 $('qReadType').onchange=()=>updateReadEditor();$('qReadCount').onchange=()=>updateReadEditor();
 function questionMatch(picks,q){
-  if(q.readType==='conflict'||q.readType==='defender'||!q.readType)return picks.length===1&&matchPicks(picks,q.targets)>=1?2:0;
+  if(q.readType==='defender')return matchPicks(picks,q.targets)>=1?2:0;
+  if(q.readType==='conflict'||!q.readType){const matched=matchPicks(picks,q.targets);return (q.targets||[]).length<=1?(matched>=1?2:0):Math.min(2,matched)}
   return picks.length===q.targets.length&&picks.every((p,i)=>dist(p,q.targets[i])<=.065)?2:0;
 }
-function pickPrompt(q,n=0){return q.readType==='defender'?'Select the post snap defender key':q.readType==='progression'?`Select receiver ${n+1} of ${clicksRequired(q)}`:'Select the conflict defender'}
+function pickPrompt(q,n=0){if(q.readType==='defender')return 'Select the post snap defender key';if(q.readType==='progression')return `Select receiver ${n+1} of ${clicksRequired(q)}`;const total=clicksRequired(q);return total>1?`Select conflict defender ${n+1} of ${total}`:'Select the conflict defender'}
 function showDecisionHeading(w,q,elapsed){
   let h=w.querySelector('.decisionHeading');
   if(q.readType==='conflict'||!q.heading||elapsed<0||elapsed>=1.5){if(h)h.remove();return}
@@ -2907,7 +2915,7 @@ function renderQuestionList(){
     const lib=q.libraryStatus||'live';
     row.innerHTML=`<div class="qmeta">
       <strong>${escapeHtml(q.name)}</strong> ${q.unit?`<span class="sectionTag" style="--section-color:${q.unit.color}">${escapeHtml(q.unit.name)}</span>`:""}
-      <small><span class="libraryPill ${lib}">${lib}</span>${q.readType==='progression'?'Progression Read':q.readType==='defender'?'Post Snap Defender Key':'Conflict Defender'} · ${escapeHtml(q.opponent||'No opponent')} · ${escapeHtml(q.availability)} · ${escapeHtml(q.status)}${completeQuestion(q)?'':' · Awaiting reads'} · ${q.readType==='conflict'?'1 click':q.readType==='defender'?'1 click':q.targets.length+' clicks in order'} · ${q.targets.length} tagged</small>
+      <small><span class="libraryPill ${lib}">${lib}</span>${q.readType==='progression'?'Progression Read':q.readType==='defender'?'Post Snap Defender Key':'Conflict Defender'} · ${escapeHtml(q.opponent||'No opponent')} · ${escapeHtml(q.availability)} · ${escapeHtml(q.status)}${completeQuestion(q)?'':' · Awaiting reads'} · ${q.readType==='conflict'?clicksRequired(q)+(clicksRequired(q)===1?' click':' clicks'):q.readType==='defender'?'1 click':q.targets.length+' clicks in order'} · ${q.targets.length} tagged</small>
     </div>
     <div class="qactions">
       <button class="btn editQuestionBtn">Edit</button>
@@ -3688,7 +3696,7 @@ function finishSnap(){
   game.saves.push(saveProfileResult({profileId:selectedPracticeQB,questionId:q.id,mode:learn?'learn':'practice',correct,time:answerElapsed,points,gameScore:game.score,picks:{v:1,points:game.picks.map(p=>({x:p.x,y:p.y}))}}));
   const w=$('gameImageWrap');
   questionFeedback(w,game.picks,q);
-  $('pickStatus').textContent=correct===2?'Correct read':'Incorrect read';
+  $('pickStatus').textContent=correct===2?'Correct read':correct===1?'One correct':'Incorrect read';
   $('timer').textContent=answerElapsed.toFixed(2)+'s';
   renderLive();
   const finished=game,index=game.index;
@@ -3988,7 +3996,7 @@ async function lockLivePlayerAnswer(){
     saveProfileResult({profileId:livePlayer.profileId,questionId:st.question.id,mode:'live',correct:st.correct,time:st.elapsed,points:st.points,roomCode:livePlayer.room,sessionId:livePlayer.sessionId,picks:{v:1,points:st.picks.map(p=>({x:p.x,y:p.y}))}})
   ]);
 }
-function revealLivePlayerSnap(msg){const s=livePlayerState;if(!s||msg.roundToken!==s.roundToken)return;if(livePlayerTimer)clearInterval(livePlayerTimer);hideSnapIntro('liveSnapIntro');hideLookOverlay('liveLookCountdown');const w=$('liveJoinImage');questionFeedback(w,s.picks,{...s.question,targets:msg.targets||s.question.targets});const txt=s.correct===2?'CORRECT READ':'INCORRECT';$('liveRevealOverlay').innerHTML=`<strong>${txt}</strong><span>+${s.points}</span>`;$('liveRevealOverlay').classList.remove('hidden');setTimeout(()=>showLivePlayerBoard(msg.scoreboard||[]),1200)}
+function revealLivePlayerSnap(msg){const s=livePlayerState;if(!s||msg.roundToken!==s.roundToken)return;if(livePlayerTimer)clearInterval(livePlayerTimer);hideSnapIntro('liveSnapIntro');hideLookOverlay('liveLookCountdown');const w=$('liveJoinImage');questionFeedback(w,s.picks,{...s.question,targets:msg.targets||s.question.targets});const txt=s.correct===2?'CORRECT READ':s.correct===1?'ONE CORRECT':'INCORRECT';$('liveRevealOverlay').innerHTML=`<strong>${txt}</strong><span>+${s.points}</span>`;$('liveRevealOverlay').classList.remove('hidden');setTimeout(()=>showLivePlayerBoard(msg.scoreboard||[]),1200)}
 function showLivePlayerBoard(board){$('livePlayerGame').classList.add('hidden');$('livePlayerScoreboard').classList.remove('hidden');const mine=board.find(x=>x.profileId===livePlayer.profileId),last=mine?.last;$('livePlayerRoundTitle').textContent=last?`${last.correct===2?'Correct read':'Incorrect read'} · ${last.time.toFixed(2)}s`:'Round Complete';$('livePlayerResult').textContent=last?`+${last.points} · Total ${mine.score}`:'No answer recorded';$('livePlayerBoard').innerHTML=board.map((p,i)=>`<div class="row"><div class="rank">${i+1}</div><div><strong>${escapeHtml(p.name)}</strong></div><div class="pts">${p.score||0}</div></div>`).join('')}
 function showLivePlayerFinal(board){hideSnapIntro('liveSnapIntro');hideLookOverlay('liveLookCountdown');$('livePlayerGame').classList.add('hidden');$('livePlayerScoreboard').classList.remove('hidden');$('livePlayerRoundTitle').textContent='Game Complete';$('livePlayerResult').textContent='Final Scoreboard';$('livePlayerBoard').innerHTML=(board||[]).sort((a,b)=>b.score-a.score).map((p,i)=>`<div class="row"><div class="rank">${i+1}</div><div><strong>${escapeHtml(p.name)}</strong></div><div class="pts">${p.score||0}</div></div>`).join('')}
 window.addEventListener('beforeunload',()=>{try{cleanupLiveChannel()}catch(e){}});
@@ -4034,7 +4042,7 @@ async function finishSnapKeyWithheld(q,learn,answerElapsed){
   const w=$('gameImageWrap');
   if(reveal?.key?.targets?.length)questionFeedback(w,game.picks,{...q,targets:reveal.key.targets});
   else renderPendingPicks(w,game.picks);
-  $('pickStatus').textContent=!saved?'Result could not save':correct===2?'Correct read':'Incorrect read';
+  $('pickStatus').textContent=!saved?'Result could not save':correct===2?'Correct read':correct===1?'One correct':'Incorrect read';
   $('timer').textContent=answerElapsed.toFixed(2)+'s';
   renderLive();
   const finished=game,index=game.index;
@@ -4057,7 +4065,7 @@ function stripAnswerKeyPayload(payload){
   delete p.targets;delete p.correctAnswer;delete p.defenderSpots;delete p.originalImage;delete p.meta;
   if(p.question&&typeof p.question==='object'){
     const q={...p.question};
-    if(Array.isArray(q.targets)&&!q.targetCount)q.targetCount=q.targets.length;
+    if(Array.isArray(q.targets)){if(!q.targetCount)q.targetCount=q.targets.length;if(!q.keyCount)q.keyCount=q.targets.length}
     delete q.targets;delete q.correctAnswer;delete q.defenderSpots;delete q.originalImage;delete q.meta;
     q.keyWithheld=true;
     p.question=q;
@@ -4079,7 +4087,7 @@ revealLivePlayerSnap=async function(msg){
   const targets=reveal?.key?.targets?.length?reveal.key.targets:(localFullQuestion(s.question.id)?.targets||[]);
   if(targets.length)questionFeedback(w,s.picks,{...s.question,targets});
   else renderPendingPicks(w,s.picks);
-  const txt=s.correct===2?'CORRECT READ':'INCORRECT';
+  const txt=s.correct===2?'CORRECT READ':s.correct===1?'ONE CORRECT':'INCORRECT';
   $('liveRevealOverlay').innerHTML=`<strong>${txt}</strong><span>+${s.points}</span>`;
   $('liveRevealOverlay').classList.remove('hidden');
   setTimeout(()=>showLivePlayerBoard(msg.scoreboard||[]),1200);
